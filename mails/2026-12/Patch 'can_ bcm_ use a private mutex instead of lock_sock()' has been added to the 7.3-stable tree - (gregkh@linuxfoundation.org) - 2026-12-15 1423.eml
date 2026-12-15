@@ -1,0 +1,269 @@
+X-Envelope-From: <gregkh@linuxfoundation.org>
+X-Envelope-To: <socketcan@hartkopp.net>
+X-Delivery-Time: 1797341379
+X-UID: 1292382
+Return-Path: <gregkh@linuxfoundation.org>
+ARC-Seal: i=1; a=rsa-sha256; t=1797341379; cv=none;
+    d=strato.com; s=strato-dkim-0002;
+    b=HPAZOAIgvK5Ehgnp7lsOCTnMQlMFECp/+aqNtq4VtRp0ln0bGtA4KjwS8Zt1paMWUh
+    EsbxXNMVz3uHJD4R5tcTq1fDnbceKdxtEJVgR4p49AyqppvpCbE8QH+Rh8+OG6JpdGFf
+    HVoajiS9aGUIujfTpFK4MD0z2wwU34xLyWz3W4qdXaR4fZzsV10kdD55HaAldK9OyQ66
+    o65k4c2inmsjybdBLa83qe6KZjqS3a9xITaNA8gBZ6P90WwFvAhStRM+S9sVVFlJzfnO
+    i2DLsRXF6zFr84GKIbertFRrsFXtb2ENu9Pv1RijVgeE34RWSNIvmcp0iyFNdjA1EDMp
+    CtrA==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; t=1797341379;
+    s=strato-dkim-0002; d=strato.com;
+    h=Message-ID:Date:From:Cc:To:Subject:Cc:Date:From:Subject:Sender;
+    bh=zDfXNXgdNUjCK+2HxDhFSa1CMbVAxt1RYBdgFWfPtOk=;
+    b=J9R7lp4mfQ5pDUoQ+gzzdxdraro0JFc8auYg/4Gj0Vc7tOYR5liwSYXYPsC+P7PYJa
+    rDF0dTldunWhhspjhA6mVKntmNudzj9aOXC4MMQYpiOXn1TNMubaNovQ/JXjyB6LCN4h
+    Y3FJbTevlgvfb8O5pK+OwIDYWV0FlQN4U/zIafmA88iYPxx2ZgHm/U4yk9rfIOgCRKji
+    b5ITYeqWBLW1ZwaqoyO277/3iHH4QAPmjvXUlmF9MIneE8qMCFyvakS1X8MuWos2impq
+    ZASxWDny0Bj3UuhYZoTfU7V9Mx5G4oGnkpKE9qrRb76ib4arFSzIA+0TUmvxCMc/S7Lv
+    ydOA==
+ARC-Authentication-Results: i=1; strato.com;
+    dmarc=pass (p=QUARANTINE sp=NONE) header.from="linuxfoundation.org";
+    arc=none smtp.remote-ip=2600:3c04:e001:324:0:1991:8:25;
+    dkim=pass header.d="linuxfoundation.org" header.s="korg" header.a="rsa-sha256";
+    dkim-adsp=pass;
+    spf=none smtp.mailfrom="gregkh@linuxfoundation.org"
+Authentication-Results: strato.com;
+    dmarc=pass (p=QUARANTINE sp=NONE) header.from="linuxfoundation.org";
+    arc=none smtp.remote-ip=2600:3c04:e001:324:0:1991:8:25;
+    dkim=pass header.d="linuxfoundation.org" header.s="korg" header.a="rsa-sha256";
+    dkim-adsp=pass;
+    spf=none smtp.mailfrom="gregkh@linuxfoundation.org"
+X-RZG-Expurgate: clean/normal
+X-RZG-Expurgate-ID: 149500::1797341379-AD04D3DD-29F8A569/0/0
+X-GEM-Spam-Flag: NO
+X-RZG-CLASS-ID: mi00
+Received-SPF: none
+    client-ip=2600:3c04:e001:324:0:1991:8:25;
+    helo="tor.source.kernel.org";
+    envelope-from="gregkh@linuxfoundation.org";
+    receiver=smtpin.rzone.de;
+    identity=mailfrom;
+Received: from tor.source.kernel.org ([IPv6:2600:3c04:e001:324:0:1991:8:25])
+    by smtpin.rzone.de (RZmta 55.6.3 OK)
+    with ESMTPS id Ab22c52BFDTdGVQ
+    (using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256 bits))
+    (Client did not present a certificate)
+    for <socketcan@hartkopp.net>;
+    Tue, 15 Dec 2026 14:29:39 +0100 (CET)
+Received: from smtp.kernel.org (quasi.space.kernel.org [100.103.45.18])
+	by tor.source.kernel.org (Postfix) with ESMTP id 0ED2B6246C;
+	Tue, 15 Dec 2026 13:29:38 +0000 (UTC)
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id 3343D1F00936;
+	Tue, 15 Dec 2026 13:29:37 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=linuxfoundation.org;
+	s=korg; t=1797341377;
+	bh=zDfXNXgdNUjCK+2HxDhFSa1CMbVAxt1RYBdgFWfPtOk=;
+	h=Subject:To:Cc:From:Date;
+	b=2uAGSWYt3j3pdfVphTVD1h0IcjtYDu8qdROv+JNHmK9FXWaCUcnF7COPVY8GYx5fQ
+	 R4qqKaDMjI3EtW5nVyWZ5MWGhNP4S/7gmq7tA3cpDYW45QE9b/IJgXXCUcP1IsYhOb
+	 FHYLQ10f9T9Js4xEs+c2NI6zlg+nKeBpHCEfLf2s=
+Subject: Patch "can: bcm: use a private mutex instead of lock_sock()" has been added to the 7.3-stable tree
+To: gregkh@linuxfoundation.org,mkl@pengutronix.de,socketcan@hartkopp.net
+Cc: <stable-commits@vger.kernel.org>
+From: <gregkh@linuxfoundation.org>
+Date: Tue, 15 Dec 2026 14:23:35 +0100
+Message-ID: <2026121535-underuse-footboard-116a@gregkh>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=ANSI_X3.4-1968
+Content-Transfer-Encoding: 8bit
+X-stable: commit
+X-Patchwork-Hint: ignore
+
+
+This is a note to let you know that I've just added the patch titled
+
+    can: bcm: use a private mutex instead of lock_sock()
+
+to the 7.3-stable tree which can be found at:
+    http://www.kernel.org/git/?p=linux/kernel/git/stable/stable-queue.git;a=summary
+
+The filename of the patch is:
+     can-bcm-use-a-private-mutex-instead-of-lock_sock.patch
+and it can be found in the queue-7.3 subdirectory.
+
+If you, or anyone else, feels it should not be added to the stable tree,
+please let <stable@vger.kernel.org> know about it.
+
+
+From bcea265a4c045c9119e5623d0959b27bb2a74340 Mon Sep 17 00:00:00 2001
+From: Oliver Hartkopp <socketcan@hartkopp.net>
+Date: Fri, 20 Nov 2026 12:28:59 +0100
+Subject: can: bcm: use a private mutex instead of lock_sock()
+
+From: Oliver Hartkopp <socketcan@hartkopp.net>
+
+commit bcea265a4c045c9119e5623d0959b27bb2a74340 upstream.
+
+bcm_notify() takes lock_sock() of every CAN_BCM socket in the namespace
+of a vanishing CAN device while holding RTNL. Any path that holds the
+socket lock while accessing user space can therefore block RTNL. With
+"can: bcm: copy the CAN frames outside of lock_sock()" the CAN frames
+of bcm_sendmsg() are copied outside of the socket lock, but the generic
+SOL_SOCKET options in sk_setsockopt() and sk_getsockopt() still access
+user space under sockopt_lock_sock(), e.g. for SO_ATTACH_FILTER,
+SO_LINGER or SO_TXTIME.
+
+CAN_BCM only uses lock_sock() to serialize the binding and the bcm_op
+lists. It does not use the socket backlog, as the BCM messages are
+queued directly to the socket.
+
+Replace lock_sock() with the mutex conf_lock in struct bcm_sock. The
+generic socket options do not take this mutex, so they can not block
+bcm_notify() anymore. No user space access happens while the mutex is
+held. The memory allocations for the bcm_ops and the CAN receivers are
+still done under the mutex, as they have been under lock_sock() before.
+
+bcm_release() removes the procfs entry before taking the mutex, as
+remove_proc_entry() waits for readers that may stall in their copy to
+user space. The socket has already left the notifier list at this
+point.
+
+Fixes: ffd980f976e7 ("[CAN]: Add broadcast manager (bcm) protocol")
+Cc: stable@vger.kernel.org # depends on "can: bcm: copy the CAN frames outside of lock_sock()"
+Tested-by: Oliver Hartkopp <socketcan@hartkopp.net>
+Signed-off-by: Oliver Hartkopp <socketcan@hartkopp.net>
+Link: https://patch.msgid.link/20261120-can-bcmlock-memcg-v7-5-f6b84f5257b1@hartkopp.net
+Signed-off-by: Marc Kleine-Budde <mkl@pengutronix.de>
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+---
+ net/can/bcm.c |   30 ++++++++++++++++--------------
+ 1 file changed, 16 insertions(+), 14 deletions(-)
+
+--- a/net/can/bcm.c
++++ b/net/can/bcm.c
+@@ -145,6 +145,7 @@ struct bcm_sock {
+ 	unsigned long dropped_usr_msgs;
+ 	struct proc_dir_entry *bcm_proc_read;
+ 	char procname [32]; /* inode number in decimal with \0 */
++	struct mutex conf_lock; /* protects bind and the bcm_op lists */
+ };
+ 
+ static LIST_HEAD(bcm_notifier_list);
+@@ -1669,8 +1670,8 @@ static int bcm_sendmsg(struct socket *so
+ 	if ((size - MHSIZ) % cfsiz)
+ 		return -EINVAL;
+ 
+-	/* Copy the CAN frames from user space before lock_sock(), so a
+-	 * stalled copy can not block bcm_notify() waiting for lock_sock()
++	/* Copy the CAN frames from user space before taking bo->conf_lock, so a
++	 * stalled copy can not block bcm_notify() waiting for bo->conf_lock
+ 	 * under RTNL. Only the frames the opcode handler reads are copied.
+ 	 * The handlers keep their checks and read the frames from fmsg.
+ 	 */
+@@ -1710,12 +1711,12 @@ static int bcm_sendmsg(struct socket *so
+ 	kv.iov_len = flen;
+ 	iov_iter_kvec(&fmsg.msg_iter, ITER_SOURCE, &kv, 1, flen);
+ 
+-	lock_sock(sk);
++	mutex_lock(&bo->conf_lock);
+ 
+-	/* Re-validate under the socket lock: a concurrent bcm_notify()
++	/* Re-validate under bo->conf_lock: a concurrent bcm_notify()
+ 	 * may have unbound this socket (device removal) after the
+ 	 * lockless fast-path check above. bo->ifindex is only ever
+-	 * mutated under lock_sock(), so reading it here - instead of
++	 * mutated under bo->conf_lock, so reading it here - instead of
+ 	 * before taking the lock - guarantees it can't be observed
+ 	 * torn against bo->bound.
+ 	 */
+@@ -1815,7 +1816,7 @@ static int bcm_sendmsg(struct socket *so
+ 	}
+ 
+ out_release:
+-	release_sock(sk);
++	mutex_unlock(&bo->conf_lock);
+ out_free:
+ 	if (frames != &sframe)
+ 		kvfree(frames);
+@@ -1839,7 +1840,7 @@ static void bcm_notify(struct bcm_sock *
+ 	switch (msg) {
+ 
+ 	case NETDEV_UNREGISTER:
+-		lock_sock(sk);
++		mutex_lock(&bo->conf_lock);
+ 
+ 		/* rx_ops: remove device specific receive entries */
+ 		list_for_each_entry(op, &bo->rx_ops, list) {
+@@ -1883,7 +1884,7 @@ static void bcm_notify(struct bcm_sock *
+ 			notify_enodev = 1;
+ 		}
+ 
+-		release_sock(sk);
++		mutex_unlock(&bo->conf_lock);
+ 
+ 		if (notify_enodev) {
+ 			sk->sk_err = ENODEV;
+@@ -1935,6 +1936,7 @@ static int bcm_init(struct sock *sk)
+ 	bo->ifindex          = 0;
+ 	bo->dropped_usr_msgs = 0;
+ 	bo->bcm_proc_read    = NULL;
++	mutex_init(&bo->conf_lock);
+ 
+ 	INIT_LIST_HEAD(&bo->tx_ops);
+ 	INIT_LIST_HEAD(&bo->rx_ops);
+@@ -1974,15 +1976,14 @@ static int bcm_release(struct socket *so
+ 	list_del(&bo->notifier);
+ 	spin_unlock(&bcm_notifier_lock);
+ 
+-	/* bcm_notify() can not access this socket anymore */
+-	lock_sock(sk);
+-
+ #if IS_ENABLED(CONFIG_PROC_FS)
+ 	/* remove procfs entry */
+ 	if (net->can.bcmproc_dir && bo->bcm_proc_read)
+ 		remove_proc_entry(bo->procname, net->can.bcmproc_dir);
+ #endif /* CONFIG_PROC_FS */
+ 
++	mutex_lock(&bo->conf_lock);
++
+ 	list_for_each_entry_safe(op, next, &bo->tx_ops, list) {
+ 		list_del_rcu(&op->list);
+ 		bcm_remove_op(op);
+@@ -2017,10 +2018,11 @@ static int bcm_release(struct socket *so
+ 		bo->ifindex = 0;
+ 	}
+ 
++	mutex_unlock(&bo->conf_lock);
++
+ 	sock_orphan(sk);
+ 	sock->sk = NULL;
+ 
+-	release_sock(sk);
+ 	sock_prot_inuse_add(net, sk->sk_prot, -1);
+ 	sock_put(sk);
+ 
+@@ -2039,7 +2041,7 @@ static int bcm_connect(struct socket *so
+ 	if (len < BCM_MIN_NAMELEN)
+ 		return -EINVAL;
+ 
+-	lock_sock(sk);
++	mutex_lock(&bo->conf_lock);
+ 
+ 	if (bo->bound) {
+ 		ret = -EISCONN;
+@@ -2089,7 +2091,7 @@ static int bcm_connect(struct socket *so
+ 	WRITE_ONCE(bo->bound, 1);
+ 
+ fail:
+-	release_sock(sk);
++	mutex_unlock(&bo->conf_lock);
+ 
+ 	return ret;
+ }
+
+
+Patches currently in stable-queue which might be from socketcan@hartkopp.net are
+
+queue-7.3/can-isotp-reject-socket-options-while-a-transfer-is-active.patch
+queue-7.3/can-netlink-fix-static-fd-non-iso-mode-validation.patch
+queue-7.3/can-bcm-copy-the-can-frames-outside-of-lock_sock.patch
+queue-7.3/bonding-reject-ieee-802.15.4-and-6lowpan-devices-in-.patch
+queue-7.3/can-bcm-use-a-private-mutex-instead-of-lock_sock.patch
+queue-7.3/can-isotp-use-a-private-mutex-instead-of-lock_sock.patch
+queue-7.3/can-raw-use-a-private-mutex-instead-of-lock_sock.patch
+queue-7.3/can-isotp-always-start-the-rx-timeout-in-isotp_wait_data-state.patch
