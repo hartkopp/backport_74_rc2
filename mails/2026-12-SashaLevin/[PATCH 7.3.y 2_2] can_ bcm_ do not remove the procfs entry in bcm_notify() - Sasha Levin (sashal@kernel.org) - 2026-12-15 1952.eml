@@ -1,0 +1,217 @@
+X-Envelope-From: <sashal@kernel.org>
+X-Envelope-To: <socketcan@hartkopp.net>
+X-Delivery-Time: 1797360740
+X-UID: 1292628
+Return-Path: <sashal@kernel.org>
+ARC-Seal: i=1; a=rsa-sha256; t=1797360740; cv=none;
+    d=strato.com; s=strato-dkim-0002;
+    b=XUdM0UFit6Ya5OV9pXCsHog+kyQKx3EzSsP5ok9MjrAvsCILpHHZqmHeBzm/+fvCV4
+    +0Xet6svmZqFeOuNeJ4BRiGqsxTr5M4lSnTFiwHAsbnvJ1feywa8TfD4FiltnqnrmyEB
+    yWd3GeHC5baK16ijJFBzsFSv/HojDVizBqz5jYGI926GwbchFA0n7z8SfQ3DV3GlBa75
+    XvQFAp6vee+u7zns1DNm2a6en10wLHzLma6vDI+1zwbNCKkkqpZhFTm3jxAoT/3GbL+A
+    a4NB93IHG3w2QO/PMpsmHtVUxymmiSnLlxehPf+RoL1RN6svtEjsy6TIGSk0Za/+2jdm
+    LeNw==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; t=1797360740;
+    s=strato-dkim-0002; d=strato.com;
+    h=References:In-Reply-To:Message-ID:Date:Subject:Cc:To:From:Cc:Date:
+    From:Subject:Sender;
+    bh=C0RfPTjy+ju2ZEWPup4NE3SIp2RKUeI+BNzULVLbsXE=;
+    b=UdEsoa2qpj+hh1+DP5ehpza1nYhFOir+3qRkk2HhQHY7J6TxVNEnH4929jkrFkBrPq
+    /sqEY1bo7nCnPCr7KBJe5KqmIaZrHjRShhFUKjwgzeMeD067qYFFNIWCqFxMZZkAD12q
+    2bVvITXG2dqwTpoQ7r3ih8Nyh4xu2rXssMB95Ztbb077UrGHTjOGDkVkf51y25R4+36o
+    +D6mwQ+q9P2FlJ+gggNq3lh0YgFn87xeDa3qK8o34JGdttbNTDfzm/zar1uAmmTQr+sb
+    DXENDJ03VoB+baJAL6vljFo2XoPTOwbINRbHEpKbdEszlPwWEodlm8AP8GPH20cYAQw0
+    Q0ig==
+ARC-Authentication-Results: i=1; strato.com;
+    dmarc=pass (p=QUARANTINE sp=NONE) header.from="kernel.org";
+    arc=none smtp.remote-ip=172.105.4.254;
+    dkim=pass header.d="kernel.org" header.s="k20260515" header.a="rsa-sha256";
+    dkim-adsp=pass;
+    spf=pass smtp.mailfrom="sashal@kernel.org"
+Authentication-Results: strato.com;
+    dmarc=pass (p=QUARANTINE sp=NONE) header.from="kernel.org";
+    arc=none smtp.remote-ip=172.105.4.254;
+    dkim=pass header.d="kernel.org" header.s="k20260515" header.a="rsa-sha256";
+    dkim-adsp=pass;
+    spf=pass smtp.mailfrom="sashal@kernel.org"
+X-RZG-Expurgate: clean/normal
+X-RZG-Expurgate-ID: 149500::1797360740-BE50C3DD-75F99E74/0/0
+X-GEM-Spam-Flag: NO
+X-RZG-CLASS-ID: mi00
+Received-SPF: pass
+    (strato.com: domain kernel.org designates 172.105.4.254 as permitted sender)
+    mechanism=ip4;
+    client-ip=172.105.4.254;
+    helo="tor.source.kernel.org";
+    envelope-from="sashal@kernel.org";
+    receiver=smtpin.rzone.de;
+    identity=mailfrom;
+Received: from tor.source.kernel.org ([172.105.4.254])
+    by smtpin.rzone.de (RZmta 55.6.3 OK)
+    with ESMTPS id Y2c4702BFIqKPVT
+    (using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256 bits))
+    (Client did not present a certificate)
+    for <socketcan@hartkopp.net>;
+    Tue, 15 Dec 2026 19:52:20 +0100 (CET)
+Received: from smtp.kernel.org (quasi.space.kernel.org [100.103.45.18])
+	by tor.source.kernel.org (Postfix) with ESMTP id 4355060100;
+	Tue, 15 Dec 2026 18:52:19 +0000 (UTC)
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id 6ED401F01564;
+	Tue, 15 Dec 2026 18:52:18 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kernel.org;
+	s=k20260515; t=1797360739;
+	bh=C0RfPTjy+ju2ZEWPup4NE3SIp2RKUeI+BNzULVLbsXE=;
+	h=From:To:Cc:Subject:Date:In-Reply-To:References;
+	b=PVyOBUDazUViGuv85gX20a+5HTNurkpDTNMO1jvXCgsf90kYwymFX66oMmY59kZFk
+	 /HUlm67VZURa14KnmnIrn75l9AD39zwAUct/tFLwQhejp1jxRBdoGdKfamZ1se1Sv9
+	 1qnlT2EjTXwUxXiER9V1YvvkcI48SxffBhg3/68S+SbCH4vJjwatANyaBz8Z7Uq46b
+	 hjcTiChnPZ2XbT7c6zLTKNar3l6D0YKYzpiFb+LiBcDeJKLO0S/V3EQ1BnLFOPX5OE
+	 XaAOP55F7u3QMpFYVTIMqLWo8ZwARC71wW0IXk674Xgzmmywsv6QsPmDg0xns6Os3c
+	 YSmGkatbRxI2w==
+From: Sasha Levin <sashal@kernel.org>
+To: stable@vger.kernel.org
+Cc: Oliver Hartkopp <socketcan@hartkopp.net>,
+	Marc Kleine-Budde <mkl@pengutronix.de>,
+	Sasha Levin <sashal@kernel.org>
+Subject: [PATCH 7.3.y 2/2] can: bcm: do not remove the procfs entry in bcm_notify()
+Date: Tue, 15 Dec 2026 13:52:16 -0500
+Message-ID: <20261215185130.1474666-2-sashal@kernel.org>
+X-Mailer: git-send-email 2.53.0
+In-Reply-To: <20261215185130.1474666-1-sashal@kernel.org>
+References: <2026121539-epilepsy-shredder-613e@gregkh>
+ <20261215185130.1474666-1-sashal@kernel.org>
+MIME-Version: 1.0
+Content-Transfer-Encoding: 8bit
+
+From: Oliver Hartkopp <socketcan@hartkopp.net>
+
+[ Upstream commit 2caf66eca1bcbe77e47cd52e183bc65c25fa93b7 ]
+
+bcm_notify() removes the procfs entry of a CAN_BCM socket that is bound
+to a vanishing CAN device with remove_proc_entry() while holding RTNL.
+remove_proc_entry() waits for all running readers of this entry. A
+reader of /proc/net/can-bcm/<inode> that stalls in its copy to user
+space, e.g. on a FUSE backed mapping, therefore blocks RTNL on the
+unregistration or namespace change of the bound CAN device.
+
+The entry has been removed in bcm_notify() so that a later
+bcm_connect() of the unbound socket can register it again without a
+"proc_dir_entry already registered" warning.
+
+The CAN_BCM socket itself stays usable after a NETDEV_UNREGISTER:
+bcm_notify() only unbinds it and reports ENODEV, so the application can
+connect() the socket again, e.g. to a re-created CAN device. The name
+of the procfs entry is the inode number of the socket, which does not
+change until the socket is closed.
+
+Keep the procfs entry until bcm_release() instead, which removes it
+after the socket has left the notifier list and without holding RTNL.
+bcm_connect() only creates the entry, if it does not exist yet.
+bcm_proc_show() reports an unbound socket as "unbound" instead of
+showing the cleared ifindex as "any".
+
+As bcm_proc_show() can now run while the socket is bound or unbound, it
+reads bo->ifindex locklessly with READ_ONCE() and the writers use
+WRITE_ONCE(). The NETDEV_DOWN handling in bcm_notify(), which runs
+without lock_sock(), reads bo->bound and bo->ifindex with READ_ONCE()
+as well. bo->ifindex is still only modified under lock_sock(). A
+concurrent bind or unbind may show an intermediate state in the procfs
+output, which is acceptable for this debug information.
+
+Fixes: 76fe372ccb81 ("can: bcm: Remove proc entry when dev is unregistered.")
+Cc: stable@vger.kernel.org
+Signed-off-by: Oliver Hartkopp <socketcan@hartkopp.net>
+Link: https://patch.msgid.link/20261120-can-bcmlock-memcg-v7-2-f6b84f5257b1@hartkopp.net
+Signed-off-by: Marc Kleine-Budde <mkl@pengutronix.de>
+Signed-off-by: Sasha Levin <sashal@kernel.org>
+---
+ net/can/bcm.c | 33 +++++++++++++++------------------
+ 1 file changed, 15 insertions(+), 18 deletions(-)
+
+diff --git a/net/can/bcm.c b/net/can/bcm.c
+index 7114210a7c30f..dc9e2890490ac 100644
+--- a/net/can/bcm.c
++++ b/net/can/bcm.c
+@@ -220,11 +220,16 @@ static int bcm_proc_show(struct seq_file *m, void *v)
+ 	struct net *net = m->private;
+ 	struct sock *sk = (struct sock *)pde_data(m->file->f_inode);
+ 	struct bcm_sock *bo = bcm_sk(sk);
++	int ifindex = READ_ONCE(bo->ifindex);
+ 	struct bcm_op *op;
+ 
+ 	seq_printf(m, ">>> sock inode %s", bo->procname);
+ 	seq_printf(m, " / dropped %lu", bo->dropped_usr_msgs);
+-	seq_printf(m, " / bound %s", bcm_proc_getifname(net, ifname, bo->ifindex));
++	if (READ_ONCE(bo->bound))
++		seq_printf(m, " / bound %s",
++			   bcm_proc_getifname(net, ifname, ifindex));
++	else
++		seq_puts(m, " / unbound");
+ 	seq_printf(m, " <<<\n");
+ 
+ 	rcu_read_lock();
+@@ -1867,19 +1872,9 @@ static void bcm_notify(struct bcm_sock *bo, unsigned long msg,
+ 
+ 		/* remove device reference, if this is our bound device */
+ 		if (bo->bound && bo->ifindex == dev->ifindex) {
+-#if IS_ENABLED(CONFIG_PROC_FS)
+-			if (sock_net(sk)->can.bcmproc_dir && bo->bcm_proc_read) {
+-				remove_proc_entry(bo->procname, sock_net(sk)->can.bcmproc_dir);
+-				bo->bcm_proc_read = NULL;
+-			}
+-#endif
+-			/* Paired with the lockless fast-path check in
+-			 * bcm_sendmsg(); bo->ifindex itself is only ever
+-			 * accessed under lock_sock() so it needs no
+-			 * annotation.
+-			 */
++			/* pairs with the lockless check in bcm_sendmsg() */
+ 			WRITE_ONCE(bo->bound, 0);
+-			bo->ifindex = 0;
++			WRITE_ONCE(bo->ifindex, 0);
+ 			notify_enodev = 1;
+ 		}
+ 
+@@ -1893,7 +1888,8 @@ static void bcm_notify(struct bcm_sock *bo, unsigned long msg,
+ 		break;
+ 
+ 	case NETDEV_DOWN:
+-		if (bo->bound && bo->ifindex == dev->ifindex) {
++		if (READ_ONCE(bo->bound) &&
++		    READ_ONCE(bo->ifindex) == dev->ifindex) {
+ 			sk->sk_err = ENETDOWN;
+ 			if (!sock_flag(sk, SOCK_DEAD))
+ 				sk_error_report(sk);
+@@ -2014,7 +2010,7 @@ static int bcm_release(struct socket *sock)
+ 	/* remove device reference */
+ 	if (bo->bound) {
+ 		WRITE_ONCE(bo->bound, 0);
+-		bo->ifindex = 0;
++		WRITE_ONCE(bo->ifindex, 0);
+ 	}
+ 
+ 	mutex_unlock(&bo->conf_lock);
+@@ -2062,16 +2058,17 @@ static int bcm_connect(struct socket *sock, struct sockaddr_unsized *uaddr, int
+ 			goto fail;
+ 		}
+ 
+-		bo->ifindex = dev->ifindex;
++		WRITE_ONCE(bo->ifindex, dev->ifindex);
+ 		dev_put(dev);
+ 
+ 	} else {
+ 		/* no interface reference for ifindex = 0 ('any' CAN device) */
+-		bo->ifindex = 0;
++		WRITE_ONCE(bo->ifindex, 0);
+ 	}
+ 
+ #if IS_ENABLED(CONFIG_PROC_FS)
+-	if (net->can.bcmproc_dir) {
++	/* create the procfs entry once, it is removed in bcm_release() */
++	if (net->can.bcmproc_dir && !bo->bcm_proc_read) {
+ 		/* use unique socket inode number as filename */
+ 		snprintf(bo->procname, sizeof(bo->procname),
+ 			 "%llu", sock_i_ino(sk));
+-- 
+2.53.0
+
