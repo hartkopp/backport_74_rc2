@@ -1,5 +1,7 @@
 # Runde 2: Patch-Set für linux-6.6.y
 
+> **Stand 15.12.2026:** Sasha Levin hat R3, R4, R5 für diesen Branch selbst zurückportiert (siehe [STATUS.md](../../STATUS.md), Abschnitt "Backports von Sasha Levin"). Unsere Patches dafür werden **nicht** verschickt. Offen ist nur noch **R2** (`1-2caf66eca1bc/`); das wird nach dem Commit von Sashas Patches auf den neuen Stand aufgesetzt, bevor es verschickt wird.
+
 Pro FAILED-Mail ein eigener Thread als Antwort auf diese Mail. Die Patches
 hängen nicht voneinander ab (jeder wendet allein auf die Basis an); in
 Mainline-Reihenfolge verschicken.

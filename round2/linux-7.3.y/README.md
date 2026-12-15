@@ -1,5 +1,7 @@
 # Runde 2: Patch-Set für linux-7.3.y
 
+> **Stand 15.12.2026:** Sasha Levin hat R2 für diesen Branch selbst zurückportiert (siehe [STATUS.md](../../STATUS.md), Abschnitt "Backports von Sasha Levin"). Unser Patch wird **nicht** verschickt.
+
 Pro FAILED-Mail ein eigener Thread als Antwort auf diese Mail. Die Patches
 hängen nicht voneinander ab (jeder wendet allein auf die Basis an); in
 Mainline-Reihenfolge verschicken.

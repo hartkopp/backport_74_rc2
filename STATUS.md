@@ -248,3 +248,81 @@ die unveränderte Branch-Spitze beim Linken fehl (`undefined reference to
 __reqsk_free`); das hat nichts mit den CAN-Patches zu tun. Die Configs wurden
 mit `scripts/refresh-configs.sh` auf die aktuellen Stände gebracht, für 6.12
 und 6.18 mit `-e INET`.
+
+## Backports von Sasha Levin (Mails vom 15.12.2026)
+
+Sasha hat Runde 2 weitgehend selbst zurückportiert, jeweils als Antwort auf
+Gregs FAILED-Mail (Mails in [`mails/2026-12-SashaLevin/`](mails/2026-12-SashaLevin/)).
+Beim Abgleich mit der stable-queue (Stand `0927dffdfb`, 15.12.2026 18:49)
+war noch keiner davon gequeuet.
+
+| Branch | Upstream | Patch | Message-ID | Sashas Notiz |
+|---|---|---|---|---|
+| 6.1 | `c781fc329528` | can: isotp: use a private mutex instead of lock_sock() | `20261215184116.1409613-1-sashal@kernel.org` | Adjusted context in isotp_release() due to the missing sock_prot_inuse_add() call. |
+| 6.1 | `f7c5b6e19684` | can: raw: use a private mutex instead of lock_sock() | `20261215184952.1478615-1-sashal@kernel.org` | Applied conf_lock separately in the filter and error mask cases because raw_setsockopt_locked() is absent. |
+| 6.1 | `bcea265a4c04` | can: bcm: use a private mutex instead of lock_sock() | `20261215185035.1480825-1-sashal@kernel.org` | Removed the outdated lock_sock() reference from the bcm_notify() comment. |
+| 6.1 | `da0eaf6fd9bb` | can: isotp: reject socket options while a transfer is active | `20261215185409.1484480-1-sashal@kernel.org` | Placed the socket option reads before the MAX_MSG_LENGTH check instead of dynamic buffer allocation. |
+| 6.6 | `c781fc329528` | can: isotp: use a private mutex instead of lock_sock() | `20261215183812.1383136-1-sashal@kernel.org` | Adjusted context for the older isotp_bind() signature and missing sock_prot_inuse_add() call in isotp_release(). |
+| 6.6 | `f7c5b6e19684` | can: raw: use a private mutex instead of lock_sock() | `20261215184702.1471538-1-sashal@kernel.org` | adapted locking to individual filter cases in raw_setsockopt() because raw_setsockopt_locked() is absent |
+| 6.6 | `bcea265a4c04` | can: bcm: use a private mutex instead of lock_sock() | `20261215184752.1473437-1-sashal@kernel.org` | Shortened the comment in bcm_notify() to remove the obsolete claim that lock_sock() protects bo->ifindex. |
+| 6.12 | `c781fc329528` | can: isotp: use a private mutex instead of lock_sock() | `20261215183518.1358330-1-sashal@kernel.org` | Adjusted context in isotp_release() for the missing sock_prot_inuse_add() call. |
+| 6.12 | `f7c5b6e19684` | can: raw: use a private mutex instead of lock_sock() | `20261215184425.1422875-1-sashal@kernel.org` | Applied locking changes directly in raw_setsockopt() because raw_setsockopt_locked() is absent. |
+| 6.12 | `bcea265a4c04` | can: bcm: use a private mutex instead of lock_sock() | `20261215184507.1432655-1-sashal@kernel.org` | Omitted the sock_prot_inuse_add() decrement in bcm_release() because the matching increment is absent. |
+| 6.18 | `2caf66eca1bc` | can: bcm: do not remove the procfs entry in bcm_notify() | `20261215185529.1507899-1-sashal@kernel.org` | Kept the existing sprintf() with %lu to match the return type of sock_i_ino(). |
+| 7.3 | `b98179a6e194` | can: proc: remove pointers from CAN specific proc output | `20261215185130.1474666-1-sashal@kernel.org` | Stable-dep-of: 2caf66eca1bc |
+| 7.3 | `2caf66eca1bc` | can: bcm: do not remove the procfs entry in bcm_notify() | `20261215185130.1474666-2-sashal@kernel.org` | – |
+
+### Abdeckung
+
+| Patch | 6.1 | 6.6 | 6.12 | 6.18 | 7.3 |
+|---|---|---|---|---|---|
+| R2 `2caf66eca1bc` | **offen** | **offen** | **offen** | Sasha | Sasha (+ `b98179a6e194`) |
+| R3 `f7c5b6e19684` | Sasha | Sasha | Sasha | (queued) | (queued) |
+| R4 `c781fc329528` | Sasha | Sasha | Sasha | (queued) | (queued) |
+| R5 `bcea265a4c04` | Sasha | Sasha | Sasha | (queued) | (queued) |
+| R7 `da0eaf6fd9bb` | Sasha | (queued) | (queued) | (queued) | (queued) |
+
+### Vergleich mit unseren Backports in `round2/`
+
+Verglichen wurden die Änderungszeilen (+/−) von Sashas Patches mit unseren
+Commits:
+
+- **R4** (6.1/6.6/6.12), **R7** (6.1), **R2** (6.18/7.3): **identisch**. Sasha
+  hat dieselben Anpassungen gewählt (`sock_prot_inuse_add()` fehlt, Optionen
+  vor `MAX_MSG_LENGTH` lesen, `sprintf()` mit `%lu`).
+- **R3** (6.1/6.6/6.12): gleicher Code, ebenfalls `conf_lock` direkt in den
+  Fällen `CAN_RAW_FILTER`/`CAN_RAW_ERR_FILTER` von `raw_setsockopt()`.
+  Abweichend nur Kommentare: Struct-Kommentar "protects bind, filters and
+  err_mask" (bei uns wie upstream "… and setsockopt"), zusätzlich der
+  upstream-Kommentar zum Kopieren vor dem Lock am Anfang von
+  `raw_setsockopt()`.
+- **R5** (6.1/6.6/6.12): gleicher Code, zusätzlich korrigiert Sasha den
+  `bcm_notify()`-Kommentar, nach dem `bo->ifindex` durch `lock_sock()`
+  geschützt sei. Bei uns erledigt das R2, das vor R5 liegt; Sasha hat R2 auf
+  diesen Branches nicht.
+- **7.3**: Sasha legt `b98179a6e194` ("can: proc: remove pointers from CAN
+  specific proc output") als `Stable-dep-of` vor R2, die Variante, die wir
+  verworfen hatten. Auf 7.3 wendet sie unverändert an, R2 ist dann
+  unverändert; das Ergebnis ist gleichwertig.
+
+Inhaltlich decken Sashas Patches damit alles ab, was wir für diese
+Branch/Patch-Kombinationen vorbereitet hatten. Unsere entsprechenden
+Patches in `round2/` werden **nicht** verschickt.
+
+### Offen
+
+1. **R2 `2caf66eca1bc` für 6.1, 6.6 und 6.12**: Die FAILED-Mails dazu
+   (`2026121542-conclude-routing-943e@gregkh`,
+   `2026121541-margin-gravity-cd49@gregkh`,
+   `2026121541-buffer-jawline-96d2@gregkh`) sind noch unbeantwortet.
+   Möglicherweise kümmert sich Sasha auch darum.
+2. **Abwarten**, was Greg aus Sashas Patches übernimmt (stable-queue bzw.
+   Releases) und ob Sasha R2 für 6.1/6.6/6.12 nachliefert.
+3. Falls R2 danach noch fehlt: unser R2 für 6.1/6.6/6.12 auf den dann
+   committeten Stand (Spitze + Queue inkl. Sashas Patches) neu aufsetzen.
+   Unser jetziger R2 setzt auf dem Stand *vor* den Mutex-Patches auf und
+   konfliktet mit Sashas R5 in `bcm_notify()`. Der Konflikt ist trivial
+   (Probelauf): Die Kommentaränderung ist in Sashas R5 schon enthalten,
+   übrig bleibt nur das Entfernen des procfs-Blocks in `bcm_notify()`.
+   Danach Build-Test mit `-e` und Versand als Antwort auf die drei
+   FAILED-Mails oben.
