@@ -124,3 +124,60 @@ Wichtigste strukturelle Unterschiede zu Mainline:
 - **5.10**: `ro->dev` kam mit `ee8b94c8510c` ("can: raw: fix receiver memory
   leak", 2023), der dort samt zwei Folgefixes nie gelandet ist. Die drei
   Commits laufen als Voraussetzung vor der Serie mit.
+
+---
+
+# Runde 2: Stable-Status der Folgepatches aus 7.4-rc (Mails vom 15.12.2026)
+
+Erzeugt aus den 37 Statusmails von Greg Kroah-Hartman in
+[`mails/2026-12/`](mails/2026-12/), zugeordnet über den Upstream-Hash in
+der Mail. Reihenfolge nach Author-Datum (die sieben `net/can`-Patches sind
+eine Serie mit fortlaufenden Zeitstempeln; die Mainline-Reihenfolge wird
+noch gegen gregkh/linux geprüft).
+
+Legende: **OK** = "has been added", **FAIL** = "failed to apply",
+**–** = keine Mail.
+
+| # | Upstream-Commit | Datei | Betreff | 5.10 | 5.15 | 6.1 | 6.6 | 6.12 | 6.18 | 7.3 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| R1 | `a2bdc43c05f9` | bcm.c | can: bcm: copy the CAN frames outside of lock_sock() | – | – | OK | OK | OK | OK | OK |
+| R2 | `2caf66eca1bc` | bcm.c | can: bcm: do not remove the procfs entry in bcm_notify() | – | – | FAIL | FAIL | FAIL | FAIL | FAIL |
+| R3 | `f7c5b6e19684` | raw.c | can: raw: use a private mutex instead of lock_sock() | – | – | FAIL | FAIL | FAIL | OK | OK |
+| R4 | `c781fc329528` | isotp.c | can: isotp: use a private mutex instead of lock_sock() | – | – | FAIL | FAIL | FAIL | OK | OK |
+| R5 | `bcea265a4c04` | bcm.c | can: bcm: use a private mutex instead of lock_sock() | – | – | FAIL | FAIL | FAIL | OK | OK |
+| R6 | `4b558c0ccb62` | isotp.c | can: isotp: always start the rx timeout in ISOTP_WAIT_DATA state | – | – | OK | OK | OK | OK | OK |
+| R7 | `da0eaf6fd9bb` | isotp.c | can: isotp: reject socket options while a transfer is active | – | – | FAIL | OK | OK | OK | OK |
+
+Zusätzlich im Mail-Satz, nicht von dir (Autor: Zhu Ling, `drivers/net/can/dev/netlink.c`):
+
+| Upstream-Commit | Betreff | 6.18 | 7.3 |
+|---|---|---|---|
+| `36da93199869` | can: netlink: fix static FD-NON-ISO mode validation | FAIL | OK |
+
+## Fixes-/Stable-Tags
+
+| # | Fixes | Cc: stable |
+|---|---|---|
+| R1 | `ffd980f976e7` [CAN]: Add broadcast manager (bcm) protocol | ja |
+| R2 | `76fe372ccb81` can: bcm: Remove proc entry when dev is unregistered. | ja |
+| R3 | `c18ce101f2e4` [CAN]: Add raw protocol | ja, `# depends on "can: raw, isotp: copy socket options outside of lock_sock()"` |
+| R4 | `e057dd3fc20f` can: add ISO 15765-2:2016 transport protocol | ja, `# depends on "can: raw, isotp: copy socket options outside of lock_sock()"` |
+| R5 | `ffd980f976e7` [CAN]: Add broadcast manager (bcm) protocol | ja, `# depends on "can: bcm: copy the CAN frames outside of lock_sock()"` |
+| R6 | `e057dd3fc20f` can: add ISO 15765-2:2016 transport protocol | ja |
+| R7 | `e057dd3fc20f` can: add ISO 15765-2:2016 transport protocol | ja |
+
+## Beobachtungen
+
+- **5.10 und 5.15: keine einzige Mail**, obwohl die Fixes-Tags bis zu den
+  Ursprungs-Commits zurückreichen. Zu klären, ob die Patches dort gar nicht
+  verarbeitet wurden (z.B. Branches inzwischen EOL) oder ob die Mails fehlen.
+- **R1 und R6** laufen auf allen gemeldeten Branches sauber durch.
+- **R3, R4, R5** (private mutex) scheitern einheitlich auf 6.1 bis 6.12 und
+  laufen ab 6.18. R3/R4 hängen laut Stable-Tag von unserem #5
+  (`43c973a0887d`, Runde 1) ab, R5 von R1. Vermutung: In 6.18 ist unsere
+  Serie aus Runde 1 inzwischen gelandet, in 6.1–6.12 noch nicht. Wird gegen
+  den aktuellen Stand der Branches geprüft.
+- **R2** scheitert überall, **auch auf 7.3**. Die Ursache liegt also nicht
+  (nur) an älteren Ständen, sondern an etwas, das 7.3 noch fehlt.
+- **R7** scheitert nur auf 6.1.
+- Keine der 16 FAILED-Mails nennt "Possible dependencies" (Feld leer).
