@@ -168,9 +168,8 @@ Zusätzlich im Mail-Satz, nicht von dir (Autor: Zhu Ling, `drivers/net/can/dev/n
 
 ## Beobachtungen
 
-- **5.10 und 5.15: keine einzige Mail**, obwohl die Fixes-Tags bis zu den
-  Ursprungs-Commits zurückreichen. Zu klären, ob die Patches dort gar nicht
-  verarbeitet wurden (z.B. Branches inzwischen EOL) oder ob die Mails fehlen.
+- **5.10 und 5.15: keine Mails**, weil beide Branches seit Anfang Dezember
+  2026 EOL sind. Runde 2 betrifft damit nur 6.1, 6.6, 6.12, 6.18 (und 7.3).
 - **R1 und R6** laufen auf allen gemeldeten Branches sauber durch.
 - **R3, R4, R5** (private mutex) scheitern einheitlich auf 6.1 bis 6.12 und
   laufen ab 6.18. R3/R4 hängen laut Stable-Tag von unserem #5
