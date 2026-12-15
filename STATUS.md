@@ -172,11 +172,43 @@ Zusätzlich im Mail-Satz, nicht von dir (Autor: Zhu Ling, `drivers/net/can/dev/n
   2026 EOL sind. Runde 2 betrifft damit nur 6.1, 6.6, 6.12, 6.18 (und 7.3).
 - **R1 und R6** laufen auf allen gemeldeten Branches sauber durch.
 - **R3, R4, R5** (private mutex) scheitern einheitlich auf 6.1 bis 6.12 und
-  laufen ab 6.18. R3/R4 hängen laut Stable-Tag von unserem #5
-  (`43c973a0887d`, Runde 1) ab, R5 von R1. Vermutung: In 6.18 ist unsere
-  Serie aus Runde 1 inzwischen gelandet, in 6.1–6.12 noch nicht. Wird gegen
-  den aktuellen Stand der Branches geprüft.
-- **R2** scheitert überall, **auch auf 7.3**. Die Ursache liegt also nicht
-  (nur) an älteren Ständen, sondern an etwas, das 7.3 noch fehlt.
+  laufen ab 6.18. Runde 1 ist überall released (siehe unten), die Ursache
+  ist also struktureller Natur und muss pro Branch analysiert werden.
+- **R2** scheitert überall, **auch auf 7.3**: Der Kontext in `bcm_connect()`
+  stammt aus `b98179a6e194` ("can: proc: remove pointers from CAN specific
+  proc output", 7.4-rc ohne stable-Tag), das in keinem stable-Branch ist
+  (`snprintf()` statt `sprintf()` beim procfs-Namen).
 - **R7** scheitert nur auf 6.1.
 - Keine der 16 FAILED-Mails nennt "Possible dependencies" (Feld leer).
+
+## Abgleich mit stable-queue und gregkh/linux (Stand 15.12.2026)
+
+Branch-Spitzen: 6.1.195, 6.6.165, 6.12.122, 6.18.68, 7.3.9;
+stable-queue `70ab45318613` (15.12.2026).
+
+| Patch | 6.1 | 6.6 | 6.12 | 6.18 | 7.3 |
+|---|---|---|---|---|---|
+| Runde 1 #2 `962947b69589` | 6.1.193 | 6.6.163 | 6.12.118 | 6.18.64 | 7.3.5 |
+| Runde 1 #4 `0f3ad9ab40e3` | 6.1.193 | 6.6.163 | 6.12.118 | 6.18.64 | 7.3.5 |
+| Runde 1 #5 `43c973a0887d` | 6.1.193 | 6.6.163 | 6.12.118 | 6.18.64 | 7.3.5 |
+| R1 `a2bdc43c05f9` | queued | queued | queued | queued | queued |
+| R2 `2caf66eca1bc` | – | – | – | – | – |
+| R3 `f7c5b6e19684` | – | – | – | queued | queued |
+| R4 `c781fc329528` | – | – | – | queued | queued |
+| R5 `bcea265a4c04` | – | – | – | queued | queued |
+| R6 `4b558c0ccb62` | queued | queued | queued | queued | queued |
+| R7 `da0eaf6fd9bb` | – | queued | queued | queued | queued |
+
+**Probelauf** (`git merge-tree`, Basis = Branch-Spitze + die gequeueten
+CAN-Patches aus der stable-queue, fehlende Patches in Mainline-Reihenfolge,
+Konflikt = übersprungen):
+
+| Patch | 6.1 | 6.6 | 6.12 | 6.18 | 7.3 |
+|---|---|---|---|---|---|
+| R2 `2caf66eca1bc` | bcm.c | bcm.c | bcm.c | bcm.c | bcm.c |
+| R3 `f7c5b6e19684` | raw.c | raw.c | raw.c | (queued) | (queued) |
+| R4 `c781fc329528` | isotp.c | isotp.c | isotp.c | (queued) | (queued) |
+| R5 `bcea265a4c04` | bcm.c | bcm.c | bcm.c | (queued) | (queued) |
+| R7 `da0eaf6fd9bb` | isotp.c | (queued) | (queued) | (queued) | (queued) |
+
+Damit sind alle 16 FAILED-Mails reproduziert.
