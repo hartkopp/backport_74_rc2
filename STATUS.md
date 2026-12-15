@@ -228,7 +228,7 @@ nicht sauber an); R2 wird stattdessen auf den `sprintf()`-Kontext angepasst.
 | R5 `bcea265a4c04` | Kontext | Kontext | Kontext | (queued) | (queued) |
 | R7 `da0eaf6fd9bb` | Kontext | (queued) | (queued) | (queued) | (queued) |
 | Patches im Set | 5 | 4 | 4 | 1 | 1 |
-| Build-Test | offen | offen | offen | offen | offen (Config fehlt) |
+| Build-Test | OK (`-e`) | OK (`-e`) | OK (`-e`, INET) | OK (`-e`, INET) | OK (`-e`) |
 
 "Kontext" = nur der Kontext ist angepasst, die Änderung ist inhaltlich
 identisch mit Upstream (per `scripts/diffdiff.py`, siehe
@@ -236,3 +236,15 @@ identisch mit Upstream (per `scripts/diffdiff.py`, siehe
 `raw_setsockopt()` direkt in den Fällen `CAN_RAW_FILTER`/`CAN_RAW_ERR_FILTER`,
 da es dort kein `raw_setsockopt_locked()` gibt. Jeder Patch wendet allein
 auf Spitze + Queue an; es gibt keine Abhängigkeiten zwischen den Threads.
+
+**Build-Test Runde 2:** Alle fünf Branches bauen nach jedem einzelnen Patch
+fehler- und warnungsfrei (`scripts/build-all.sh -e -r round2`). Für 6.12 und
+6.18 braucht die Minimal-Config seit 6.12.122/6.18.68 `CONFIG_INET=y`: Der
+stable-Backport von `22c1264415ef` ("tcp: move __reqsk_free() out of line",
+Stable-dep-of `2b9fd1a0abf0`) verschiebt `__reqsk_free()` nach
+`net/ipv4/inet_connection_sock.c`, während `net/core/request_sock.o` dort
+weiterhin bedingungslos gebaut wird. Ohne `CONFIG_INET` schlägt deshalb schon
+die unveränderte Branch-Spitze beim Linken fehl (`undefined reference to
+__reqsk_free`); das hat nichts mit den CAN-Patches zu tun. Die Configs wurden
+mit `scripts/refresh-configs.sh` auf die aktuellen Stände gebracht, für 6.12
+und 6.18 mit `-e INET`.
