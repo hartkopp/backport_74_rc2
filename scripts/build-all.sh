@@ -3,29 +3,40 @@
 #
 # Run scripts/build-branch.sh for all stable branches and print a summary.
 #
-# Usage: scripts/build-all.sh [-e] <linux-tree> [<X.Y> ...]
+# Usage: scripts/build-all.sh [-e] [-r <round>] <linux-tree> [<X.Y> ...]
 #
 #   -e            build after each patch of the series
-#   <X.Y> ...     stable versions, default: 5.10 5.15 6.1 6.6 6.12 6.18
+#   -r <round>    take the patches from <round>/linux-X.Y.y (e.g. round2)
+#   <X.Y> ...     stable versions, default: all branches of the round
 #
 # The base of each test branch is origin/linux-X.Y.y. Build logs are
 # written to build-X.Y.log in the current directory.
 
 each=
-if [ "$1" = "-e" ]; then
-	each=-e
-	shift
-fi
+round=
+while getopts "er:" opt; do
+	case $opt in
+	e) each=-e ;;
+	r) round=$OPTARG ;;
+	*) sed -n '4,13p' "$0"; exit 1 ;;
+	esac
+done
+shift $((OPTIND - 1))
 
 if [ $# -lt 1 ]; then
-	sed -n '4,12p' "$0"
+	sed -n '4,13p' "$0"
 	exit 1
 fi
 
 tree=$1
 shift
-versions=${*:-5.10 5.15 6.1 6.6 6.12 6.18}
 script=$(cd "$(dirname "$0")" && pwd)/build-branch.sh
+repo=$(cd "$(dirname "$0")/.." && pwd)
+if [ $# -gt 0 ]; then
+	versions=$*
+else
+	versions=$(cd "$repo/${round:+$round/}." && ls -d linux-*.y | sed 's/linux-//; s/\.y$//' | sort -V | tr '\n' ' ')
+fi
 logdir=$(pwd)
 
 trap 'echo; echo "=== interrupted, restart with the same command"; exit 130' INT
@@ -33,7 +44,7 @@ trap 'echo; echo "=== interrupted, restart with the same command"; exit 130' INT
 declare -A result
 for v in $versions; do
 	echo "=== linux-$v.y (log: $logdir/build-$v.log)"
-	if "$script" $each "$tree" "$v" > "$logdir/build-$v.log" 2>&1; then
+	if "$script" $each ${round:+-r "$round"} "$tree" "$v" > "$logdir/build-$v.log" 2>&1; then
 		result[$v]=OK
 	else
 		result[$v]=FAILED

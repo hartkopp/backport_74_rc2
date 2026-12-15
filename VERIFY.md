@@ -68,3 +68,33 @@ nichts deutet auf eine vergessene Änderung hin.**
 In 5.15 bis 6.12 ist `ro->dev` bereits vorhanden; die ungetrackten
 Referenzen dort (`so->dev` bis 6.12, `ro->dev` bis 5.15) sind keine Änderung
 gegenüber dem Vorher-Stand und tauchen deshalb nicht auf.
+
+---
+
+# Runde 2
+
+[`round2/finsrc/`](round2/finsrc/) enthält `bcm.c`, `isotp.c` und `raw.c`
+für master (`da0eaf6fd9bb`, R7) und 6.1, 6.6, 6.12, 6.18, 7.3 nach der Serie,
+[`round2/finsrc/pre/`](round2/finsrc/pre/) die Stände davor. Da die Branches
+unterschiedliche Teile der Serie schon gequeuet haben, gibt es den
+master-Vorher-Stand pro Branch (`<file>-master-<tag>.c`): Mainline vor R2
+plus genau die im Branch gequeueten Patches.
+
+```sh
+scripts/diffdiff.py round2/finsrc --round2
+```
+
+Ergebnis ([`round2/finsrc/diffdiff-report.txt`](round2/finsrc/diffdiff-report.txt)):
+
+| Datei | 6.1 | 6.6 | 6.12 | 6.18 | 7.3 |
+|---|---|---|---|---|---|
+| `bcm.c` (R2, R5) | = | = | = | = | = |
+| `isotp.c` (R4, R7) | = | = | = | = | = |
+| `raw.c` (R3) | `raw_setsockopt()` | `raw_setsockopt()` | `raw_setsockopt()` | = | = |
+
+Einziger Befund: In 6.1–6.12 ersetzt R3 `lock_sock()`/`release_sock()` in
+`raw_setsockopt()` an zwei Stellen (Fälle `CAN_RAW_FILTER` und
+`CAN_RAW_ERR_FILTER`) statt einmal um `raw_setsockopt_locked()`, und der
+upstream geänderte Kommentar zum Kopieren vor dem Lock existiert dort nicht.
+Das ist die dokumentierte Anpassung. Alles andere, auch R2 trotz des
+`sprintf()`-Kontexts, ist identisch zu Upstream.

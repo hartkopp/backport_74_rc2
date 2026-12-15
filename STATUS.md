@@ -212,3 +212,27 @@ Konflikt = übersprungen):
 | R7 `da0eaf6fd9bb` | isotp.c | (queued) | (queued) | (queued) | (queued) |
 
 Damit sind alle 16 FAILED-Mails reproduziert.
+
+## Backport-Status Runde 2
+
+Patches in [`round2/linux-X.Y.y/`](round2/), ein Verzeichnis pro
+FAILED-Mail. `b98179a6e194` wird **nicht** mitgenommen (Feature mit
+bewusster proc-ABI-Änderung, ohne stable-Tag, wendet auf 6.1–6.18 selbst
+nicht sauber an); R2 wird stattdessen auf den `sprintf()`-Kontext angepasst.
+
+| Patch | 6.1 | 6.6 | 6.12 | 6.18 | 7.3 |
+|---|---|---|---|---|---|
+| R2 `2caf66eca1bc` | Kontext | Kontext | Kontext | Kontext | Kontext |
+| R3 `f7c5b6e19684` | angepasst | angepasst | angepasst | (queued) | (queued) |
+| R4 `c781fc329528` | Kontext | Kontext | Kontext | (queued) | (queued) |
+| R5 `bcea265a4c04` | Kontext | Kontext | Kontext | (queued) | (queued) |
+| R7 `da0eaf6fd9bb` | Kontext | (queued) | (queued) | (queued) | (queued) |
+| Patches im Set | 5 | 4 | 4 | 1 | 1 |
+| Build-Test | offen | offen | offen | offen | offen (Config fehlt) |
+
+"Kontext" = nur der Kontext ist angepasst, die Änderung ist inhaltlich
+identisch mit Upstream (per `scripts/diffdiff.py`, siehe
+[`VERIFY.md`](VERIFY.md)). "angepasst" = R3 ersetzt `lock_sock()` in
+`raw_setsockopt()` direkt in den Fällen `CAN_RAW_FILTER`/`CAN_RAW_ERR_FILTER`,
+da es dort kein `raw_setsockopt_locked()` gibt. Jeder Patch wendet allein
+auf Spitze + Queue an; es gibt keine Abhängigkeiten zwischen den Threads.

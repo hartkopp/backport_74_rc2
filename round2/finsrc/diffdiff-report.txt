@@ -1,0 +1,116 @@
+=== linux-6.1.y
+  bcm.c: identical to upstream
+  isotp.c: identical to upstream
+  raw.c:
+    raw_setsockopt() (+ _locked): DIFF CHANGED
+        before branch: static int raw_setsockopt(struct socket *sock, int level, int optname, sockptr_t optval, unsigned int optlen)
+        after  master: {
+        after  master: struct sock *sk = sock->sk;
+        after  master: struct raw_sock *ro = raw_sk(sk);
+        before master: * lock_sock() and removes the filters set here.
+        after  master: * ro->conf_lock and removes the filters set here.
+        before master: static int raw_setsockopt(struct socket *sock, int level, int optname, sockptr_t optval, unsigned int optlen)
+        before master: {
+        before master: struct sock *sk = sock->sk;
+        before master: /* Copy the option values from user space before lock_sock(), so a
+        before master: * stalled copy can not block raw_notify() waiting for lock_sock()
+        before master: * under RTNL.
+        after  master: /* Copy the option values from user space before taking ro->conf_lock,
+        after  master: * so a stalled copy can not block raw_notify() waiting for
+        after  master: * ro->conf_lock under RTNL.
+        before branch: lock_sock(sk);
+        after  branch: mutex_lock(&ro->conf_lock);
+        before branch: * lock_sock() and removes the filters set here.
+        after  branch: * ro->conf_lock and removes the filters set here.
+        before branch: release_sock(sk);
+        after  branch: mutex_unlock(&ro->conf_lock);
+        before branch: lock_sock(sk);
+        after  branch: mutex_lock(&ro->conf_lock);
+        before branch: release_sock(sk);
+        after  branch: mutex_unlock(&ro->conf_lock);
+        before master: lock_sock(sk);
+        after  master: mutex_lock(&ro->conf_lock);
+        before master: release_sock(sk);
+        after  master: mutex_unlock(&ro->conf_lock);
+
+=== linux-6.6.y
+  bcm.c: identical to upstream
+  isotp.c: identical to upstream
+  raw.c:
+    raw_setsockopt() (+ _locked): DIFF CHANGED
+        before branch: static int raw_setsockopt(struct socket *sock, int level, int optname, sockptr_t optval, unsigned int optlen)
+        after  master: {
+        after  master: struct sock *sk = sock->sk;
+        after  master: struct raw_sock *ro = raw_sk(sk);
+        before master: * lock_sock() and removes the filters set here.
+        after  master: * ro->conf_lock and removes the filters set here.
+        before master: static int raw_setsockopt(struct socket *sock, int level, int optname, sockptr_t optval, unsigned int optlen)
+        before master: {
+        before master: struct sock *sk = sock->sk;
+        before master: /* Copy the option values from user space before lock_sock(), so a
+        before master: * stalled copy can not block raw_notify() waiting for lock_sock()
+        before master: * under RTNL.
+        after  master: /* Copy the option values from user space before taking ro->conf_lock,
+        after  master: * so a stalled copy can not block raw_notify() waiting for
+        after  master: * ro->conf_lock under RTNL.
+        before branch: lock_sock(sk);
+        after  branch: mutex_lock(&ro->conf_lock);
+        before branch: * lock_sock() and removes the filters set here.
+        after  branch: * ro->conf_lock and removes the filters set here.
+        before branch: release_sock(sk);
+        after  branch: mutex_unlock(&ro->conf_lock);
+        before branch: lock_sock(sk);
+        after  branch: mutex_lock(&ro->conf_lock);
+        before branch: release_sock(sk);
+        after  branch: mutex_unlock(&ro->conf_lock);
+        before master: lock_sock(sk);
+        after  master: mutex_lock(&ro->conf_lock);
+        before master: release_sock(sk);
+        after  master: mutex_unlock(&ro->conf_lock);
+
+=== linux-6.12.y
+  bcm.c: identical to upstream
+  isotp.c: identical to upstream
+  raw.c:
+    raw_setsockopt() (+ _locked): DIFF CHANGED
+        before branch: static int raw_setsockopt(struct socket *sock, int level, int optname, sockptr_t optval, unsigned int optlen)
+        after  master: {
+        after  master: struct sock *sk = sock->sk;
+        after  master: struct raw_sock *ro = raw_sk(sk);
+        before master: * lock_sock() and removes the filters set here.
+        after  master: * ro->conf_lock and removes the filters set here.
+        before master: static int raw_setsockopt(struct socket *sock, int level, int optname, sockptr_t optval, unsigned int optlen)
+        before master: {
+        before master: struct sock *sk = sock->sk;
+        before master: /* Copy the option values from user space before lock_sock(), so a
+        before master: * stalled copy can not block raw_notify() waiting for lock_sock()
+        before master: * under RTNL.
+        after  master: /* Copy the option values from user space before taking ro->conf_lock,
+        after  master: * so a stalled copy can not block raw_notify() waiting for
+        after  master: * ro->conf_lock under RTNL.
+        before branch: lock_sock(sk);
+        after  branch: mutex_lock(&ro->conf_lock);
+        before branch: * lock_sock() and removes the filters set here.
+        after  branch: * ro->conf_lock and removes the filters set here.
+        before branch: release_sock(sk);
+        after  branch: mutex_unlock(&ro->conf_lock);
+        before branch: lock_sock(sk);
+        after  branch: mutex_lock(&ro->conf_lock);
+        before branch: release_sock(sk);
+        after  branch: mutex_unlock(&ro->conf_lock);
+        before master: lock_sock(sk);
+        after  master: mutex_lock(&ro->conf_lock);
+        before master: release_sock(sk);
+        after  master: mutex_unlock(&ro->conf_lock);
+
+=== linux-6.18.y
+  bcm.c: identical to upstream
+  isotp.c: identical to upstream
+  raw.c: identical to upstream
+
+=== linux-7.3.y
+  bcm.c: identical to upstream
+  isotp.c: identical to upstream
+  raw.c: identical to upstream
+
+3 block(s) to review

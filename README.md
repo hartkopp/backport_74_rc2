@@ -27,6 +27,19 @@ nie gelandet sind (siehe [linux-5.10.y/README.md](linux-5.10.y/README.md)).
 | [`scripts/`](scripts/) | Build-Test-Scripts |
 | [`finsrc/`](finsrc/), [`VERIFY.md`](VERIFY.md) | Finale Dateistände master/Branches und "Diff der Diffs"-Verifikation |
 
+## Runde 2 (Mails vom 15.12.2026)
+
+Folgepatches aus 7.4-rc (private mutex statt `lock_sock()` für bcm/isotp/raw,
+bcm procfs, isotp sockopt) für 6.1, 6.6, 6.12, 6.18 und 7.3 (5.10/5.15 sind
+EOL) in [`round2/`](round2/), Status in [`STATUS.md`](STATUS.md) (Abschnitt
+Runde 2). Build-Test:
+
+```sh
+scripts/build-all.sh -e -r round2 <linux-stable-tree>
+```
+
+## Runde 1
+
 Erarbeitet wurden die Backports auf dem Mirror
 [gregkh/linux](https://github.com/gregkh/linux), Stand der Branch-Spitzen
 vom 06.11.2026 (5.10.274, 5.15.225, 6.1.192, 6.6.162, 6.12.116, 6.18.62).

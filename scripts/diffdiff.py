@@ -25,6 +25,11 @@
 # whitespace, so that pure re-wrapping does not show up.
 #
 # Usage: scripts/diffdiff.py [finsrc-dir] [--branch X.Y] [--file name]
+#        scripts/diffdiff.py round2/finsrc --round2
+#
+# If finsrc/pre/<file>-master-<tag> exists, it is used as the master state
+# before the series for this branch (round 2: mainline before the series
+# plus the patches that are already queued for the branch).
 
 import argparse
 import difflib
@@ -166,14 +171,25 @@ def main():
                                          'finsrc'))
     ap.add_argument('--branch', action='append')
     ap.add_argument('--file', action='append')
+    ap.add_argument('--round2', action='store_true',
+                    help='branches 6.1-7.3 and files bcm.c, isotp.c, raw.c')
     a = ap.parse_args()
     pre = os.path.join(a.dir, 'pre')
     total = 0
-    for br in a.branch or BRANCHES:
+    branches = BRANCHES
+    files = FILES
+    if a.round2:
+        branches = ['6.1', '6.6', '6.12', '6.18', '7.3']
+        files = ['bcm.c', 'isotp.c', 'raw.c']
+    for br in a.branch or branches:
         tag = br.replace('.', '')
         print(f'=== linux-{br}.y')
-        for f in a.file or FILES:
-            mp, _ = by_name(read(path(pre, f, 'master')))
+        for f in a.file or files:
+            # per-branch master state before the series, if present
+            mpre = path(pre, f, f'master-{tag}')
+            if not os.path.exists(mpre):
+                mpre = path(pre, f, 'master')
+            mp, _ = by_name(read(mpre))
             bp, _ = by_name(read(path(pre, f, tag)))
             ma, order = by_name(read(path(a.dir, f, 'master')))
             ba, border = by_name(read(path(a.dir, f, tag)))
