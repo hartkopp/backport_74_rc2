@@ -1,0 +1,185 @@
+X-Envelope-From: <gregkh@linuxfoundation.org>
+X-Envelope-To: <socketcan@hartkopp.net>
+X-Delivery-Time: 1797341868
+X-UID: 1292399
+Return-Path: <gregkh@linuxfoundation.org>
+ARC-Seal: i=1; a=rsa-sha256; t=1797341868; cv=none;
+    d=strato.com; s=strato-dkim-0002;
+    b=nbG+Ad4qp8jLXX/jVnI8ebNoFHcfQqL+5lqYH+4ku8SNLah0dLnvXX82sIp03ARjUJ
+    TL9VYifW8Ey2LZ/ZuyH1zHuRb5arAxHiBJzHYDXB87zTat92otMFWvlY2WsPqEDtvfi3
+    lGnz2cK8Ed/dWtnUAp2nXv0EwvrtnEw31SOXWR/CA7Nb8rzGTgYc1M36+qgcQSY6H68A
+    BLrPqrEbnU803T5JEfTolnNzjKx0MYjYJ5xHOUmswNLDp8hNvlYVqq8gnOPCMNrGDf6Q
+    PK5kyKpab9z0d21Kd4wk2wZrVncJPN9ZCCBcIZ50e9wynvNmLffBDsF62Jui9d9WQUT9
+    VEQw==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; t=1797341868;
+    s=strato-dkim-0002; d=strato.com;
+    h=Message-ID:Date:From:Cc:To:Subject:Cc:Date:From:Subject:Sender;
+    bh=Q/YRBXYkH299CMDC3boqRHPJESiry3Ik06l5tEaLY0k=;
+    b=TlovUwuVnT5UD+P4QyEMaPUTqpUkciVx/FFD5v69jrX3NCaAqy4Ihr/cA3Itv51MnC
+    RFIUBi0fFoaL6NQe6LfODMfxhDyXvG78fBWhw3YoKkHrpxOOsUc4HkH5obRFwP8j84oZ
+    CYI/ZaTzaNS74ypZ14/ZogOXOao5KUQ0VTtaoHsv3jvdEU/4oWBWfA6BllhF9JOhkYAz
+    kW/mOh79mtMOwKSKQUYh9Eo4osyyZjkfm50lfq1gB9e/GDaCZk/0HkK20/88ZFLuxB/J
+    775OLntAyxA3XXuI3E/BgRd+/uOdvZxLW1ftkflY4tcUev0KIcLoMJaQ8GbV4ENNuHbz
+    Hg3Q==
+ARC-Authentication-Results: i=1; strato.com;
+    dmarc=pass (p=QUARANTINE sp=NONE) header.from="linuxfoundation.org";
+    arc=none smtp.remote-ip=172.234.252.31;
+    dkim=pass header.d="linuxfoundation.org" header.s="korg" header.a="rsa-sha256";
+    dkim-adsp=pass;
+    spf=none smtp.mailfrom="gregkh@linuxfoundation.org"
+Authentication-Results: strato.com;
+    dmarc=pass (p=QUARANTINE sp=NONE) header.from="linuxfoundation.org";
+    arc=none smtp.remote-ip=172.234.252.31;
+    dkim=pass header.d="linuxfoundation.org" header.s="korg" header.a="rsa-sha256";
+    dkim-adsp=pass;
+    spf=none smtp.mailfrom="gregkh@linuxfoundation.org"
+X-RZG-Expurgate: clean/normal
+X-RZG-Expurgate-ID: 149500::1797341868-47118DBD-86435D77/0/0
+X-GEM-Spam-Flag: NO
+X-RZG-CLASS-ID: mi00
+Received-SPF: none
+    client-ip=172.234.252.31;
+    helo="sea.source.kernel.org";
+    envelope-from="gregkh@linuxfoundation.org";
+    receiver=smtpin.rzone.de;
+    identity=mailfrom;
+Received: from sea.source.kernel.org ([172.234.252.31])
+    by smtpin.rzone.de (RZmta 55.6.3 OK)
+    with ESMTPS id vfaaa62BFDblKAx
+    (using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256 bits))
+    (Client did not present a certificate)
+    for <socketcan@hartkopp.net>;
+    Tue, 15 Dec 2026 14:37:47 +0100 (CET)
+Received: from smtp.kernel.org (quasi.space.kernel.org [100.103.45.18])
+	by sea.source.kernel.org (Postfix) with ESMTP id 94998454AD;
+	Tue, 15 Dec 2026 13:37:46 +0000 (UTC)
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id 007CB1F01567;
+	Tue, 15 Dec 2026 13:37:45 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=linuxfoundation.org;
+	s=korg; t=1797341866;
+	bh=Q/YRBXYkH299CMDC3boqRHPJESiry3Ik06l5tEaLY0k=;
+	h=Subject:To:Cc:From:Date;
+	b=SgF/SQ1c7Jcd3tn0TQnwy6qN+XlNGTyRR3IzHBIeSn99xh8BKq+pEJIvV7o6hic+V
+	 6ofMvGQ79csYMOs+vLPLuK5OoBwCpzdAYI/Ru9d2n92XApUTbzG2YxDIH+gx6am432
+	 /10AZAQzQcGIeX/XKiemvA7QzWjTcqTJWNM82BTA=
+Subject: Patch "can: isotp: reject socket options while a transfer is active" has been added to the 6.12-stable tree
+To: gregkh@linuxfoundation.org,mkl@pengutronix.de,sashiko-bot@kernel.org,socketcan@hartkopp.net
+Cc: <stable-commits@vger.kernel.org>
+From: <gregkh@linuxfoundation.org>
+Date: Tue, 15 Dec 2026 14:32:06 +0100
+Message-ID: <2026121506-liking-tannery-199b@gregkh>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=ANSI_X3.4-1968
+Content-Transfer-Encoding: 8bit
+X-stable: commit
+X-Patchwork-Hint: ignore
+
+
+This is a note to let you know that I've just added the patch titled
+
+    can: isotp: reject socket options while a transfer is active
+
+to the 6.12-stable tree which can be found at:
+    http://www.kernel.org/git/?p=linux/kernel/git/stable/stable-queue.git;a=summary
+
+The filename of the patch is:
+     can-isotp-reject-socket-options-while-a-transfer-is-active.patch
+and it can be found in the queue-6.12 subdirectory.
+
+If you, or anyone else, feels it should not be added to the stable tree,
+please let <stable@vger.kernel.org> know about it.
+
+
+From da0eaf6fd9bba61000508a4f84127e7c63b92861 Mon Sep 17 00:00:00 2001
+From: Oliver Hartkopp <socketcan@hartkopp.net>
+Date: Fri, 20 Nov 2026 12:29:01 +0100
+Subject: can: isotp: reject socket options while a transfer is active
+
+From: Oliver Hartkopp <socketcan@hartkopp.net>
+
+commit da0eaf6fd9bba61000508a4f84127e7c63b92861 upstream.
+
+isotp_setsockopt_locked() only checks so->bound before it changes the
+CAN_ISOTP socket options. When the bound CAN device is unregistered,
+isotp_notify() clears so->bound, but a transmission or reception that
+is already in progress is not stopped and may still be draining.
+
+isotp_sendmsg() claims so->tx.state and rechecks so->bound. After that
+it can block in sock_alloc_send_skb(), while the device is unregistered
+and so->bound is cleared. A concurrent setsockopt() can then change
+so->opt, so->ll and so->tx.ll_dl, before isotp_sendmsg() reads so->ll.mtu
+and so->tx.ll_dl again to build the CAN frame for the skb that has been
+allocated with the former so->ll.mtu.
+
+isotp_bind() already rejects a new binding while so->tx.state or
+so->rx.state are not ISOTP_IDLE for the same reason. Add this check to
+isotp_setsockopt_locked() and return -EAGAIN, so the socket options can
+only be changed when no transfer is active. As the transmission and
+the reception always end by their timeouts at the latest, this state
+is only temporary.
+
+isotp_sendmsg() reads the CAN_ISOTP_EXTEND_ADDR and
+CAN_ISOTP_WAIT_TX_DONE flags at its beginning, before the transfer is
+claimed. Read them after the claim and the so->bound recheck instead,
+so that all socket options used by isotp_sendmsg() are covered by this
+check.
+
+Fixes: e057dd3fc20f ("can: add ISO 15765-2:2016 transport protocol")
+Reported-by: Sashiko <sashiko-bot@kernel.org>
+Closes: https://sashiko.dev/#/bug/linux-d1d3ef49-c24e-4f3a-91ce-20f8fb222684
+Cc: stable@vger.kernel.org
+Signed-off-by: Oliver Hartkopp <socketcan@hartkopp.net>
+Link: https://patch.msgid.link/20261120-can-bcmlock-memcg-v7-7-f6b84f5257b1@hartkopp.net
+Signed-off-by: Marc Kleine-Budde <mkl@pengutronix.de>
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+---
+ net/can/isotp.c |   16 ++++++++++++++--
+ 1 file changed, 14 insertions(+), 2 deletions(-)
+
+--- a/net/can/isotp.c
++++ b/net/can/isotp.c
+@@ -1108,8 +1108,8 @@ static int isotp_sendmsg(struct socket *
+ 	struct sk_buff *skb;
+ 	struct net_device *dev;
+ 	struct canfd_frame *cf;
+-	int ae = (so->opt.flags & CAN_ISOTP_EXTEND_ADDR) ? 1 : 0;
+-	int wait_tx_done = (so->opt.flags & CAN_ISOTP_WAIT_TX_DONE) ? 1 : 0;
++	int ae;
++	int wait_tx_done;
+ 	s64 hrtimer_sec = ISOTP_ECHO_TIMEOUT;
+ 	struct hrtimer *tx_hrt = &so->echotimer;
+ 	u32 new_state = ISOTP_SENDING;
+@@ -1168,6 +1168,10 @@ static int isotp_sendmsg(struct socket *
+ 		goto err_out_drop;
+ 	}
+ 
++	/* read the options after the claim of the transfer */
++	ae = (so->opt.flags & CAN_ISOTP_EXTEND_ADDR) ? 1 : 0;
++	wait_tx_done = (so->opt.flags & CAN_ISOTP_WAIT_TX_DONE) ? 1 : 0;
++
+ 	/* PDU size > default => try max_pdu_size */
+ 	if (size > so->tx.buflen && so->tx.buflen < max_pdu_size) {
+ 		u8 *newbuf = kmalloc(max_pdu_size, GFP_KERNEL);
+@@ -1698,6 +1702,14 @@ static int isotp_setsockopt_locked(struc
+ 	if (so->bound)
+ 		return -EISCONN;
+ 
++	/* A transmission or reception that outlived a previous binding
++	 * (unbound by NETDEV_UNREGISTER) may still be draining and uses the
++	 * socket options, see isotp_bind().
++	 */
++	if (READ_ONCE(so->tx.state) != ISOTP_IDLE ||
++	    READ_ONCE(so->rx.state) != ISOTP_IDLE)
++		return -EAGAIN;
++
+ 	switch (optname) {
+ 	case CAN_ISOTP_OPTS:
+ 		memcpy(&so->opt, val, sizeof(so->opt));
+
+
+Patches currently in stable-queue which might be from socketcan@hartkopp.net are
+
+queue-6.12/can-isotp-reject-socket-options-while-a-transfer-is-active.patch
+queue-6.12/can-bcm-copy-the-can-frames-outside-of-lock_sock.patch
+queue-6.12/bonding-reject-ieee-802.15.4-and-6lowpan-devices-in-.patch
+queue-6.12/can-isotp-always-start-the-rx-timeout-in-isotp_wait_data-state.patch

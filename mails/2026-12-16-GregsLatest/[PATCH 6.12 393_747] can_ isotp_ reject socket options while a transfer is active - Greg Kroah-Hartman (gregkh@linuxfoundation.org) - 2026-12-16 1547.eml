@@ -1,0 +1,170 @@
+X-Envelope-From: <gregkh@linuxfoundation.org>
+X-Envelope-To: <socketcan@hartkopp.net>
+X-Delivery-Time: 1797441459
+X-UID: 1293692
+Return-Path: <gregkh@linuxfoundation.org>
+ARC-Seal: i=1; a=rsa-sha256; t=1797441459; cv=none;
+    d=strato.com; s=strato-dkim-0002;
+    b=a3UhBEcxHYEQG98sFLdtQHz8WhpbwB//6crhOX+6QeXayMuMvJp4lDwE10DtZA+EMU
+    Ia6NZ3VrsFX+3LaDKlqfY19Smwv/zPfOO5EZQizaRs9iAQe879gSAw4YNbz4cKQEtteA
+    J36Hll8kZT2yKK2T84zkDcOZF5YrWCKh8kvYwuSgqJ6f3sQwxBg6NBWnOgJ4amkJRqWu
+    FPCn/D+NoyBWPAMvzV7Ch11rqODIb0xj6sj+RqW1tQ1ceswmRdthRWiLOfci8fTILKCl
+    /Q40CUyNe1gIhbDfYgdl1yxzkGA2aMHk52nwA0APSo9PPDr+uebiGoDrJ0ZIxDcJiTrQ
+    feKg==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; t=1797441459;
+    s=strato-dkim-0002; d=strato.com;
+    h=References:In-Reply-To:Message-ID:Date:Subject:Cc:To:From:Cc:Date:
+    From:Subject:Sender;
+    bh=tejf4OF4HZrw67e5gZy+cJYdlozUUtk2aL/x2biYu1Q=;
+    b=IXYTeD16ywIJ3U/zKy7r9ivU1D0ZG1iF/PxEocdipWiwUWJmA9lk3KfeyYZP2cebZS
+    iqeToFXSykaokOnC9ROnKkogGd84VVhyMmPv/f5c7iB6kq8m43WGxJADofTZZAz2o2Cr
+    KCWDJrOFOf5zEusy/m0TWUGuiMFJ3xdrVFUxAqE03yB25ILm8icvxxcsMOaUGEUl1XPQ
+    AxV9gPu4LdGVD1KBo7oBvfsViZzelSbkdvumggsJAVs2wTXib1MBVSPmc4wADfFKT2h6
+    2oluiROcQ49+0vNzgzH6LRH6fl86GYom3p1v4qEr5EBzLSPM5s5H/m61WpprthZLOVBR
+    8TAg==
+ARC-Authentication-Results: i=1; strato.com;
+    dmarc=pass (p=QUARANTINE sp=NONE) header.from="linuxfoundation.org";
+    arc=none smtp.remote-ip=2600:3c0a:e001:78e:0:1991:8:25;
+    dkim=pass header.d="linuxfoundation.org" header.s="korg" header.a="rsa-sha256";
+    dkim-adsp=pass;
+    spf=none smtp.mailfrom="gregkh@linuxfoundation.org"
+Authentication-Results: strato.com;
+    dmarc=pass (p=QUARANTINE sp=NONE) header.from="linuxfoundation.org";
+    arc=none smtp.remote-ip=2600:3c0a:e001:78e:0:1991:8:25;
+    dkim=pass header.d="linuxfoundation.org" header.s="korg" header.a="rsa-sha256";
+    dkim-adsp=pass;
+    spf=none smtp.mailfrom="gregkh@linuxfoundation.org"
+X-RZG-Expurgate: clean/normal
+X-RZG-Expurgate-ID: 149500::1797441459-A00C7F20-2E874CE3/0/0
+X-GEM-Spam-Flag: NO
+X-RZG-CLASS-ID: mi00
+Received-SPF: none
+    client-ip=2600:3c0a:e001:78e:0:1991:8:25;
+    helo="sea.source.kernel.org";
+    envelope-from="gregkh@linuxfoundation.org";
+    receiver=smtpin.rzone.de;
+    identity=mailfrom;
+Received: from sea.source.kernel.org ([IPv6:2600:3c0a:e001:78e:0:1991:8:25])
+    by smtpin.rzone.de (RZmta 55.6.3 OK)
+    with ESMTPS id Ob02ec2BGHHdd1v
+    (using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256 bits))
+    (Client did not present a certificate)
+    for <socketcan@hartkopp.net>;
+    Wed, 16 Dec 2026 18:17:39 +0100 (CET)
+Received: from smtp.kernel.org (quasi.space.kernel.org [100.103.45.18])
+	by sea.source.kernel.org (Postfix) with ESMTP id 0F10E45C48;
+	Wed, 16 Dec 2026 17:17:38 +0000 (UTC)
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id 624231F00936;
+	Wed, 16 Dec 2026 17:17:37 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=linuxfoundation.org;
+	s=korg; t=1797441457;
+	bh=tejf4OF4HZrw67e5gZy+cJYdlozUUtk2aL/x2biYu1Q=;
+	h=From:To:Cc:Subject:Date:In-Reply-To:References;
+	b=B6PaZuxf73Y0WqUvVxLvRpkMZPvgm2GreSOZz/KsvoBraCd9+F4HRAHgbVGh/TFr1
+	 UYGRnS8lK+BaK3GmH8JAlLEoBZySGC8msvtSIhZbpkYBssUBkZDWvWR8G8CSUGBX3W
+	 34utNjmzVb5p1zDqkY1xZCaNAkTFGFPzFTpC2Jfs=
+From: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+To: stable@vger.kernel.org
+Cc: Greg Kroah-Hartman <gregkh@linuxfoundation.org>,
+	patches@lists.linux.dev,
+	Sashiko <sashiko-bot@kernel.org>,
+	Oliver Hartkopp <socketcan@hartkopp.net>,
+	Marc Kleine-Budde <mkl@pengutronix.de>
+Subject: [PATCH 6.12 393/747] can: isotp: reject socket options while a transfer is active
+Date: Wed, 16 Dec 2026 15:47:43 +0100
+Message-ID: <20261216145316.641422967@linuxfoundation.org>
+X-Mailer: git-send-email 2.56.1
+In-Reply-To: <20261216145305.510565757@linuxfoundation.org>
+References: <20261216145305.510565757@linuxfoundation.org>
+User-Agent: quilt/0.69
+X-stable: review
+X-Patchwork-Hint: ignore
+MIME-Version: 1.0
+Content-Transfer-Encoding: 8bit
+
+6.12-stable review patch.  If anyone has any objections, please let me know.
+
+------------------
+
+From: Oliver Hartkopp <socketcan@hartkopp.net>
+
+commit da0eaf6fd9bba61000508a4f84127e7c63b92861 upstream.
+
+isotp_setsockopt_locked() only checks so->bound before it changes the
+CAN_ISOTP socket options. When the bound CAN device is unregistered,
+isotp_notify() clears so->bound, but a transmission or reception that
+is already in progress is not stopped and may still be draining.
+
+isotp_sendmsg() claims so->tx.state and rechecks so->bound. After that
+it can block in sock_alloc_send_skb(), while the device is unregistered
+and so->bound is cleared. A concurrent setsockopt() can then change
+so->opt, so->ll and so->tx.ll_dl, before isotp_sendmsg() reads so->ll.mtu
+and so->tx.ll_dl again to build the CAN frame for the skb that has been
+allocated with the former so->ll.mtu.
+
+isotp_bind() already rejects a new binding while so->tx.state or
+so->rx.state are not ISOTP_IDLE for the same reason. Add this check to
+isotp_setsockopt_locked() and return -EAGAIN, so the socket options can
+only be changed when no transfer is active. As the transmission and
+the reception always end by their timeouts at the latest, this state
+is only temporary.
+
+isotp_sendmsg() reads the CAN_ISOTP_EXTEND_ADDR and
+CAN_ISOTP_WAIT_TX_DONE flags at its beginning, before the transfer is
+claimed. Read them after the claim and the so->bound recheck instead,
+so that all socket options used by isotp_sendmsg() are covered by this
+check.
+
+Fixes: e057dd3fc20f ("can: add ISO 15765-2:2016 transport protocol")
+Reported-by: Sashiko <sashiko-bot@kernel.org>
+Closes: https://sashiko.dev/#/bug/linux-d1d3ef49-c24e-4f3a-91ce-20f8fb222684
+Cc: stable@vger.kernel.org
+Signed-off-by: Oliver Hartkopp <socketcan@hartkopp.net>
+Link: https://patch.msgid.link/20261120-can-bcmlock-memcg-v7-7-f6b84f5257b1@hartkopp.net
+Signed-off-by: Marc Kleine-Budde <mkl@pengutronix.de>
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+---
+ net/can/isotp.c |   16 ++++++++++++++--
+ 1 file changed, 14 insertions(+), 2 deletions(-)
+
+--- a/net/can/isotp.c
++++ b/net/can/isotp.c
+@@ -1108,8 +1108,8 @@ static int isotp_sendmsg(struct socket *
+ 	struct sk_buff *skb;
+ 	struct net_device *dev;
+ 	struct canfd_frame *cf;
+-	int ae = (so->opt.flags & CAN_ISOTP_EXTEND_ADDR) ? 1 : 0;
+-	int wait_tx_done = (so->opt.flags & CAN_ISOTP_WAIT_TX_DONE) ? 1 : 0;
++	int ae;
++	int wait_tx_done;
+ 	s64 hrtimer_sec = ISOTP_ECHO_TIMEOUT;
+ 	struct hrtimer *tx_hrt = &so->echotimer;
+ 	u32 new_state = ISOTP_SENDING;
+@@ -1168,6 +1168,10 @@ static int isotp_sendmsg(struct socket *
+ 		goto err_out_drop;
+ 	}
+ 
++	/* read the options after the claim of the transfer */
++	ae = (so->opt.flags & CAN_ISOTP_EXTEND_ADDR) ? 1 : 0;
++	wait_tx_done = (so->opt.flags & CAN_ISOTP_WAIT_TX_DONE) ? 1 : 0;
++
+ 	/* PDU size > default => try max_pdu_size */
+ 	if (size > so->tx.buflen && so->tx.buflen < max_pdu_size) {
+ 		u8 *newbuf = kmalloc(max_pdu_size, GFP_KERNEL);
+@@ -1698,6 +1702,14 @@ static int isotp_setsockopt_locked(struc
+ 	if (so->bound)
+ 		return -EISCONN;
+ 
++	/* A transmission or reception that outlived a previous binding
++	 * (unbound by NETDEV_UNREGISTER) may still be draining and uses the
++	 * socket options, see isotp_bind().
++	 */
++	if (READ_ONCE(so->tx.state) != ISOTP_IDLE ||
++	    READ_ONCE(so->rx.state) != ISOTP_IDLE)
++		return -EAGAIN;
++
+ 	switch (optname) {
+ 	case CAN_ISOTP_OPTS:
+ 		memcpy(&so->opt, val, sizeof(so->opt));
+
+

@@ -1,0 +1,239 @@
+X-Envelope-From: <gregkh@linuxfoundation.org>
+X-Envelope-To: <socketcan@hartkopp.net>
+X-Delivery-Time: 1797426166
+X-UID: 1293295
+Return-Path: <gregkh@linuxfoundation.org>
+ARC-Seal: i=1; a=rsa-sha256; t=1797426166; cv=none;
+    d=strato.com; s=strato-dkim-0002;
+    b=dPqJYXAW9W2eibGvvKZ15SABbNSeQBCwSfzQ8YUKftr80h4cGt2x/I5G35PqYzge/8
+    24Gx0uR9yoTBlzdnPEw8Q0JQcH3QjbNYjyBE01msGPmk7oL/dVU7DKfBDQqFcRDKkEbL
+    Ovtd15IKGqs1NlxU0tf7pVLXN4+9TUf98zCZJcP/ndMyccasOgNGe4UMBNUvYwvGdS8Q
+    9w88xB6K2IoOisrWD0XYAoUHw5GsvloYeCNU8pAoiWUp9u2iQMSlzoDf3u7kp4Pdil0D
+    Bz5AwbRmtqTPPONIHnm/g8Uz6zO6S8cpnIdtVZptON2iMwLGmBKwV69H6A29GKdRzSrQ
+    f1Sw==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; t=1797426166;
+    s=strato-dkim-0002; d=strato.com;
+    h=Message-ID:Date:From:Cc:To:Subject:Cc:Date:From:Subject:Sender;
+    bh=A1R18CWv8uK8Vl1f/JTdMFj8Gufq+hp0wliDiRTSq7o=;
+    b=T9IOCCO0aT8Wu73XfAW7fnFOVmgbcoU3jeGw7Mbjp6zdvPJlUfhhIv+8uKj273ycE8
+    EPZci2u76CD9lyKjdAzxnTLuixtA2a8jDmYT9pV7E1gBWcgLaP9X/BguZI6WmbEv9UDf
+    LINGQd1pNCowp1inSAs3pysrS1yrietMSab/yRhYf6iPEwcJwkH2Mg7Sk1en2CGJlibS
+    mCY47yqhVAilppdkkWOnE2enAoKVxcU0siU4KRLSeet9DZcAuImtTyMkw8HzfCYC1V6h
+    DYxcRnTWdj19rh6DPppV0+E4WC2CewQN9dlrxVEA9f+0+mbh/4l2SoSg54iBuKAI3XQ3
+    zKEw==
+ARC-Authentication-Results: i=1; strato.com;
+    dmarc=pass (p=QUARANTINE sp=NONE) header.from="linuxfoundation.org";
+    arc=none smtp.remote-ip=2600:3c04:e001:324:0:1991:8:25;
+    dkim=pass header.d="linuxfoundation.org" header.s="korg" header.a="rsa-sha256";
+    dkim-adsp=pass;
+    spf=none smtp.mailfrom="gregkh@linuxfoundation.org"
+Authentication-Results: strato.com;
+    dmarc=pass (p=QUARANTINE sp=NONE) header.from="linuxfoundation.org";
+    arc=none smtp.remote-ip=2600:3c04:e001:324:0:1991:8:25;
+    dkim=pass header.d="linuxfoundation.org" header.s="korg" header.a="rsa-sha256";
+    dkim-adsp=pass;
+    spf=none smtp.mailfrom="gregkh@linuxfoundation.org"
+X-RZG-Expurgate: clean/normal
+X-RZG-Expurgate-ID: 149500::1797426166-3F50BDBD-6787075E/0/0
+X-GEM-Spam-Flag: NO
+X-RZG-CLASS-ID: mi00
+Received-SPF: none
+    client-ip=2600:3c04:e001:324:0:1991:8:25;
+    helo="tor.source.kernel.org";
+    envelope-from="gregkh@linuxfoundation.org";
+    receiver=smtpin.rzone.de;
+    identity=mailfrom;
+Received: from tor.source.kernel.org ([IPv6:2600:3c04:e001:324:0:1991:8:25])
+    by smtpin.rzone.de (RZmta 55.6.3 OK)
+    with ESMTPS id zfba2c2BGD2klvD
+    (using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256 bits))
+    (Client did not present a certificate)
+    for <socketcan@hartkopp.net>;
+    Wed, 16 Dec 2026 14:02:46 +0100 (CET)
+Received: from smtp.kernel.org (quasi.space.kernel.org [100.103.45.18])
+	by tor.source.kernel.org (Postfix) with ESMTP id EBBC260CB6;
+	Wed, 16 Dec 2026 13:02:44 +0000 (UTC)
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id 25F751F00936;
+	Wed, 16 Dec 2026 13:02:43 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=linuxfoundation.org;
+	s=korg; t=1797426164;
+	bh=A1R18CWv8uK8Vl1f/JTdMFj8Gufq+hp0wliDiRTSq7o=;
+	h=Subject:To:Cc:From:Date;
+	b=DC6x3DVJRjOv+KxDvUNYYxGRIV2rpKoNVcKguAniFNVDrkHiHZelxQ96uWRW+p5/i
+	 QrHJ/BAW0sAf6IkRroDIvO1c/PhU3clzixjTPsMJkKs8DT3XtBhpkj+8aQSbzUD1wi
+	 eMs7t2HYt9BlnluWGtj963c0BMpqm4IOnBwLpnL8=
+Subject: Patch "can: bcm: do not remove the procfs entry in bcm_notify()" has been added to the 7.3-stable tree
+To: gregkh@linuxfoundation.org,mkl@pengutronix.de,sashal@kernel.org,socketcan@hartkopp.net
+Cc: <stable-commits@vger.kernel.org>
+From: <gregkh@linuxfoundation.org>
+Date: Wed, 16 Dec 2026 11:18:35 +0100
+Message-ID: <2026121635-backshift-procurer-f158@gregkh>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=ANSI_X3.4-1968
+Content-Transfer-Encoding: 8bit
+X-stable: commit
+X-Patchwork-Hint: ignore
+
+
+This is a note to let you know that I've just added the patch titled
+
+    can: bcm: do not remove the procfs entry in bcm_notify()
+
+to the 7.3-stable tree which can be found at:
+    http://www.kernel.org/git/?p=linux/kernel/git/stable/stable-queue.git;a=summary
+
+The filename of the patch is:
+     can-bcm-do-not-remove-the-procfs-entry-in-bcm_notify.patch
+and it can be found in the queue-7.3 subdirectory.
+
+If you, or anyone else, feels it should not be added to the stable tree,
+please let <stable@vger.kernel.org> know about it.
+
+
+From 2caf66eca1bcbe77e47cd52e183bc65c25fa93b7 Mon Sep 17 00:00:00 2001
+From: Oliver Hartkopp <socketcan@hartkopp.net>
+Date: Fri, 20 Nov 2026 12:28:56 +0100
+Subject: can: bcm: do not remove the procfs entry in bcm_notify()
+
+From: Oliver Hartkopp <socketcan@hartkopp.net>
+
+commit 2caf66eca1bcbe77e47cd52e183bc65c25fa93b7 upstream.
+
+bcm_notify() removes the procfs entry of a CAN_BCM socket that is bound
+to a vanishing CAN device with remove_proc_entry() while holding RTNL.
+remove_proc_entry() waits for all running readers of this entry. A
+reader of /proc/net/can-bcm/<inode> that stalls in its copy to user
+space, e.g. on a FUSE backed mapping, therefore blocks RTNL on the
+unregistration or namespace change of the bound CAN device.
+
+The entry has been removed in bcm_notify() so that a later
+bcm_connect() of the unbound socket can register it again without a
+"proc_dir_entry already registered" warning.
+
+The CAN_BCM socket itself stays usable after a NETDEV_UNREGISTER:
+bcm_notify() only unbinds it and reports ENODEV, so the application can
+connect() the socket again, e.g. to a re-created CAN device. The name
+of the procfs entry is the inode number of the socket, which does not
+change until the socket is closed.
+
+Keep the procfs entry until bcm_release() instead, which removes it
+after the socket has left the notifier list and without holding RTNL.
+bcm_connect() only creates the entry, if it does not exist yet.
+bcm_proc_show() reports an unbound socket as "unbound" instead of
+showing the cleared ifindex as "any".
+
+As bcm_proc_show() can now run while the socket is bound or unbound, it
+reads bo->ifindex locklessly with READ_ONCE() and the writers use
+WRITE_ONCE(). The NETDEV_DOWN handling in bcm_notify(), which runs
+without lock_sock(), reads bo->bound and bo->ifindex with READ_ONCE()
+as well. bo->ifindex is still only modified under lock_sock(). A
+concurrent bind or unbind may show an intermediate state in the procfs
+output, which is acceptable for this debug information.
+
+Fixes: 76fe372ccb81 ("can: bcm: Remove proc entry when dev is unregistered.")
+Cc: stable@vger.kernel.org
+Signed-off-by: Oliver Hartkopp <socketcan@hartkopp.net>
+Link: https://patch.msgid.link/20261120-can-bcmlock-memcg-v7-2-f6b84f5257b1@hartkopp.net
+Signed-off-by: Marc Kleine-Budde <mkl@pengutronix.de>
+Signed-off-by: Sasha Levin <sashal@kernel.org>
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+---
+ net/can/bcm.c |   33 +++++++++++++++------------------
+ 1 file changed, 15 insertions(+), 18 deletions(-)
+
+--- a/net/can/bcm.c
++++ b/net/can/bcm.c
+@@ -220,11 +220,16 @@ static int bcm_proc_show(struct seq_file
+ 	struct net *net = m->private;
+ 	struct sock *sk = (struct sock *)pde_data(m->file->f_inode);
+ 	struct bcm_sock *bo = bcm_sk(sk);
++	int ifindex = READ_ONCE(bo->ifindex);
+ 	struct bcm_op *op;
+ 
+ 	seq_printf(m, ">>> sock inode %s", bo->procname);
+ 	seq_printf(m, " / dropped %lu", bo->dropped_usr_msgs);
+-	seq_printf(m, " / bound %s", bcm_proc_getifname(net, ifname, bo->ifindex));
++	if (READ_ONCE(bo->bound))
++		seq_printf(m, " / bound %s",
++			   bcm_proc_getifname(net, ifname, ifindex));
++	else
++		seq_puts(m, " / unbound");
+ 	seq_printf(m, " <<<\n");
+ 
+ 	rcu_read_lock();
+@@ -1867,19 +1872,9 @@ static void bcm_notify(struct bcm_sock *
+ 
+ 		/* remove device reference, if this is our bound device */
+ 		if (bo->bound && bo->ifindex == dev->ifindex) {
+-#if IS_ENABLED(CONFIG_PROC_FS)
+-			if (sock_net(sk)->can.bcmproc_dir && bo->bcm_proc_read) {
+-				remove_proc_entry(bo->procname, sock_net(sk)->can.bcmproc_dir);
+-				bo->bcm_proc_read = NULL;
+-			}
+-#endif
+-			/* Paired with the lockless fast-path check in
+-			 * bcm_sendmsg(); bo->ifindex itself is only ever
+-			 * accessed under lock_sock() so it needs no
+-			 * annotation.
+-			 */
++			/* pairs with the lockless check in bcm_sendmsg() */
+ 			WRITE_ONCE(bo->bound, 0);
+-			bo->ifindex = 0;
++			WRITE_ONCE(bo->ifindex, 0);
+ 			notify_enodev = 1;
+ 		}
+ 
+@@ -1893,7 +1888,8 @@ static void bcm_notify(struct bcm_sock *
+ 		break;
+ 
+ 	case NETDEV_DOWN:
+-		if (bo->bound && bo->ifindex == dev->ifindex) {
++		if (READ_ONCE(bo->bound) &&
++		    READ_ONCE(bo->ifindex) == dev->ifindex) {
+ 			sk->sk_err = ENETDOWN;
+ 			if (!sock_flag(sk, SOCK_DEAD))
+ 				sk_error_report(sk);
+@@ -2014,7 +2010,7 @@ static int bcm_release(struct socket *so
+ 	/* remove device reference */
+ 	if (bo->bound) {
+ 		WRITE_ONCE(bo->bound, 0);
+-		bo->ifindex = 0;
++		WRITE_ONCE(bo->ifindex, 0);
+ 	}
+ 
+ 	mutex_unlock(&bo->conf_lock);
+@@ -2062,16 +2058,17 @@ static int bcm_connect(struct socket *so
+ 			goto fail;
+ 		}
+ 
+-		bo->ifindex = dev->ifindex;
++		WRITE_ONCE(bo->ifindex, dev->ifindex);
+ 		dev_put(dev);
+ 
+ 	} else {
+ 		/* no interface reference for ifindex = 0 ('any' CAN device) */
+-		bo->ifindex = 0;
++		WRITE_ONCE(bo->ifindex, 0);
+ 	}
+ 
+ #if IS_ENABLED(CONFIG_PROC_FS)
+-	if (net->can.bcmproc_dir) {
++	/* create the procfs entry once, it is removed in bcm_release() */
++	if (net->can.bcmproc_dir && !bo->bcm_proc_read) {
+ 		/* use unique socket inode number as filename */
+ 		snprintf(bo->procname, sizeof(bo->procname),
+ 			 "%llu", sock_i_ino(sk));
+
+
+Patches currently in stable-queue which might be from socketcan@hartkopp.net are
+
+queue-7.3/can-isotp-reject-socket-options-while-a-transfer-is-active.patch
+queue-7.3/can-netlink-fix-static-fd-non-iso-mode-validation.patch
+queue-7.3/can-bcm-do-not-remove-the-procfs-entry-in-bcm_notify.patch
+queue-7.3/can-bcm-copy-the-can-frames-outside-of-lock_sock.patch
+queue-7.3/bonding-reject-ieee-802.15.4-and-6lowpan-devices-in-.patch
+queue-7.3/can-bcm-use-a-private-mutex-instead-of-lock_sock.patch
+queue-7.3/can-isotp-use-a-private-mutex-instead-of-lock_sock.patch
+queue-7.3/can-raw-use-a-private-mutex-instead-of-lock_sock.patch
+queue-7.3/can-proc-remove-pointers-from-can-specific-proc-output.patch
+queue-7.3/can-isotp-always-start-the-rx-timeout-in-isotp_wait_data-state.patch

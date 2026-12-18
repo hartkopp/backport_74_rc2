@@ -1,0 +1,154 @@
+X-Envelope-From: <gregkh@linuxfoundation.org>
+X-Envelope-To: <socketcan@hartkopp.net>
+X-Delivery-Time: 1797438287
+X-UID: 1293646
+Return-Path: <gregkh@linuxfoundation.org>
+ARC-Seal: i=1; a=rsa-sha256; t=1797438287; cv=none;
+    d=strato.com; s=strato-dkim-0002;
+    b=AOe2W3FIv5dQyfRAz/qYxkv4Zdeccq0HsEm7qfc5PDK0ThaE2ivt0qa1WR5tghFM1m
+    m7QEcs98LaBMdA6m9UzTz8OlVsKBKBP03lKD/RzcQhcQtVcjmcoDYnLWNAxOVty/sK+i
+    eIfK0TzmBGWRdIzk40XNwQepOt4U7E41MORZEbHCETdsu2noQmR9m2Unm10tHUrWb1Bf
+    3HfnbhJnouy4Sfr7pmi7Ya0lSAGkMuMl5WCAfHn/pnNfA5hN3IfNTieHLlkx+/4CDSjA
+    u0HNY3qA+gtgW92IzXANosGcaZALuMeos+dQSnBeL1jmITRFo9xMl+8cHtWdtEIoP41K
+    6olw==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; t=1797438287;
+    s=strato-dkim-0002; d=strato.com;
+    h=References:In-Reply-To:Message-ID:Date:Subject:Cc:To:From:Cc:Date:
+    From:Subject:Sender;
+    bh=zDq0ceM7f+p3THhetx7h6ou8NDa3CzDEvmstlQCWtMA=;
+    b=lAx40GtwzXQ4WS2XLM/0OXmK68YM+ywsNQK6dUx3ePOqetimxzRJhZcuZpuMjafv+/
+    ggfgcRxl1mIYXNCMbncAmj1H0nh4S4sKsr1FDREmKufC6S0MuKlAQaH+SI+VNqBl121H
+    kSuL4TgvzMa3f3cU1knTt5dL2a2kBeS7NIoS9btjVxFydGrk3N5tr8ZmO9qupi5Lb39l
+    UBospen5e3uQpAdr1AOxcK6KF8Yo4rUCMfby1cHW1HvDFlMSgpf2s5D6CMO4j5Elyn86
+    3EOjqlF1A7Vo3EWCMn6UTb20tWbH3q0mzJAoiZANuHnZMTchqv6ub2Yg1sIMUdyDIPof
+    5Rvw==
+ARC-Authentication-Results: i=1; strato.com;
+    dmarc=pass (p=QUARANTINE sp=NONE) header.from="linuxfoundation.org";
+    arc=none smtp.remote-ip=172.234.252.31;
+    dkim=pass header.d="linuxfoundation.org" header.s="korg" header.a="rsa-sha256";
+    dkim-adsp=pass;
+    spf=none smtp.mailfrom="gregkh@linuxfoundation.org"
+Authentication-Results: strato.com;
+    dmarc=pass (p=QUARANTINE sp=NONE) header.from="linuxfoundation.org";
+    arc=none smtp.remote-ip=172.234.252.31;
+    dkim=pass header.d="linuxfoundation.org" header.s="korg" header.a="rsa-sha256";
+    dkim-adsp=pass;
+    spf=none smtp.mailfrom="gregkh@linuxfoundation.org"
+X-RZG-Expurgate: clean/normal
+X-RZG-Expurgate-ID: 149500::1797438287-77F18CEF-E93BE866/0/0
+X-GEM-Spam-Flag: NO
+X-RZG-CLASS-ID: mi00
+Received-SPF: none
+    client-ip=172.234.252.31;
+    helo="sea.source.kernel.org";
+    envelope-from="gregkh@linuxfoundation.org";
+    receiver=smtpin.rzone.de;
+    identity=mailfrom;
+Received: from sea.source.kernel.org ([172.234.252.31])
+    by smtpin.rzone.de (RZmta 55.6.3 OK)
+    with ESMTPS id Db0f252BGGOkcaK
+    (using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256 bits))
+    (Client did not present a certificate)
+    for <socketcan@hartkopp.net>;
+    Wed, 16 Dec 2026 17:24:46 +0100 (CET)
+Received: from smtp.kernel.org (quasi.space.kernel.org [100.103.45.18])
+	by sea.source.kernel.org (Postfix) with ESMTP id 6684A44880;
+	Wed, 16 Dec 2026 16:24:45 +0000 (UTC)
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id C2F4B1F01562;
+	Wed, 16 Dec 2026 16:24:44 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=linuxfoundation.org;
+	s=korg; t=1797438285;
+	bh=zDq0ceM7f+p3THhetx7h6ou8NDa3CzDEvmstlQCWtMA=;
+	h=From:To:Cc:Subject:Date:In-Reply-To:References;
+	b=2tGRLNaDHpTPbBrcNsEvh8Z7nnCSpGjtzl7Z0MLUukDoy/f1aU+0ayD5q2G3M4sDt
+	 XQ3upkfIJcB3MNjy+oM7Wznzjma3Henxmc8EPoRR13nzNH0I5CMzizw1TwzeLi9pFD
+	 yKvL18ix4FhmLRJNInogEVQQt0ORk6FkzX89RX9Y=
+From: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+To: stable@vger.kernel.org
+Cc: Greg Kroah-Hartman <gregkh@linuxfoundation.org>,
+	patches@lists.linux.dev,
+	Kalpesh Solanki <skalpesh942@gmail.com>,
+	Oliver Hartkopp <socketcan@hartkopp.net>,
+	Hangbin Liu <liuhangbin@kylinos.cn>,
+	Paolo Abeni <pabeni@redhat.com>,
+	Sasha Levin <sashal@kernel.org>
+Subject: [PATCH 6.18 288/986] bonding: reject IEEE 802.15.4 and 6LoWPAN devices in bond_enslave
+Date: Wed, 16 Dec 2026 15:42:27 +0100
+Message-ID: <20261216145336.241827310@linuxfoundation.org>
+X-Mailer: git-send-email 2.56.1
+In-Reply-To: <20261216145329.350441726@linuxfoundation.org>
+References: <20261216145329.350441726@linuxfoundation.org>
+User-Agent: quilt/0.69
+X-stable: review
+X-Patchwork-Hint: ignore
+MIME-Version: 1.0
+Content-Transfer-Encoding: 8bit
+
+6.18-stable review patch.  If anyone has any objections, please let me know.
+
+------------------
+
+From: Kalpesh Solanki <skalpesh942@gmail.com>
+
+[ Upstream commit 297ae15901733df7562a6781613fb49f3d270401 ]
+
+When the first non-Ethernet slave is enslaved to a bond,
+bond_setup_by_slave() copies slave_dev->type to the bond device.
+However, the bonding driver does not set up subsystem-specific
+mid-layer contexts or private structures:
+
+1. IEEE 802.15.4 routines (such as ieee802154_llsec_dump_table(),
+   nl-phy.c, and socket callbacks) identify WPAN devices by dev->type
+   alone and unconditionally dereference dev->ieee802154_ptr and
+   dev->ml_priv (ieee802154_mlme_ops). Because bonding never allocates
+   these, this results in a NULL pointer dereference.
+
+2. The 6LoWPAN netdevice notifier (lowpan_event()) identifies devices
+   by dev->type == ARPHRD_6LOWPAN and treats netdev_priv(dev) as
+   struct lowpan_dev. On a bond master, netdev_priv() is struct bonding,
+   so writes to lowpan_dev(dev)->ctx.table flags on events like
+   NETDEV_DOWN corrupt the bonding driver's private state.
+
+The team driver closed an identical gap in commit 9043be310c6a ("team:
+reject CAN, IEEE 802.15.4 and 6LoWPAN devices in team_port_add"). Bonding
+previously only blocked CAN devices in commit 8ba68464e478 ("bonding:
+refuse to enslave CAN devices").
+
+Reject ARPHRD_IEEE802154, ARPHRD_IEEE802154_MONITOR, and ARPHRD_6LOWPAN
+devices in bond_enslave().
+
+Fixes: 872254dd6b1f ("net/bonding: Enable bonding to enslave non ARPHRD_ETHER")
+Signed-off-by: Kalpesh Solanki <skalpesh942@gmail.com>
+Reviewed-by: Oliver Hartkopp <socketcan@hartkopp.net>
+Reviewed-by: Hangbin Liu <liuhangbin@kylinos.cn>
+Link: https://patch.msgid.link/20261112130833.233208-1-skalpesh942@gmail.com
+Signed-off-by: Paolo Abeni <pabeni@redhat.com>
+Signed-off-by: Sasha Levin <sashal@kernel.org>
+---
+ drivers/net/bonding/bond_main.c | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/net/bonding/bond_main.c b/drivers/net/bonding/bond_main.c
+index 3e6205316fc91..c5041fd35e4e8 100644
+--- a/drivers/net/bonding/bond_main.c
++++ b/drivers/net/bonding/bond_main.c
+@@ -1896,9 +1896,12 @@ int bond_enslave(struct net_device *bond_dev, struct net_device *slave_dev,
+ 	struct sockaddr_storage ss;
+ 	int res = 0, i;
+ 
+-	if (slave_dev->type == ARPHRD_CAN) {
++	if (slave_dev->type == ARPHRD_CAN ||
++	    slave_dev->type == ARPHRD_IEEE802154 ||
++	    slave_dev->type == ARPHRD_IEEE802154_MONITOR ||
++	    slave_dev->type == ARPHRD_6LOWPAN) {
+ 		BOND_NL_ERR(bond_dev, extack,
+-			    "CAN devices cannot be enslaved");
++			    "CAN, IEEE 802.15.4 and 6LoWPAN devices cannot be enslaved");
+ 		return -EPERM;
+ 	}
+ 
+-- 
+2.53.0
+
+
+

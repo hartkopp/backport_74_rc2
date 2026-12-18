@@ -1,0 +1,224 @@
+X-Envelope-From: <linux-can+bounces-12803-socketcan=hartkopp.net@vger.kernel.org>
+X-Envelope-To: <socketcan@hartkopp.net>
+X-Delivery-Time: 1797434888
+X-UID: 1293578
+Return-Path: <linux-can+bounces-12803-socketcan=hartkopp.net@vger.kernel.org>
+ARC-Seal: i=3; a=rsa-sha256; t=1797434888; cv=pass;
+    d=strato.com; s=strato-dkim-0002;
+    b=ce2A7v8FdbIbb3wlnjjzMJPVdF6ZjU5PxlspsByhY6OljDyoPT6plKpKDtdxoJKeNJ
+    YlsSaUKMQeo2fKxwHJbJoeZKQlhdjpoGnZq3ivHlbOyAZI7/bw8uofOr+kWI87SwVQop
+    kMRO0++dXev7XekBQ7QVgixaPylONhdKoSQNTqc9/AM4IPLFEJ+Z0nC1iEenbRJl2FdE
+    4ujT33fbpcqYefMG8ycJQ6ZY/niwWJ+Ti7H23lGFs8BSKoipI5nYPk7Y416jhzEdfPjt
+    Tqr+uDMteumjUl0C9uVXe1ifKf0mzuP7InK8F58jIrIMK/Fm3v5TyVPdt/Ne7aqXZcUU
+    L/vQ==
+ARC-Message-Signature: i=3; a=rsa-sha256; c=relaxed/relaxed; t=1797434888;
+    s=strato-dkim-0002; d=strato.com;
+    h=Precedence:List-Owner:List-Unsubscribe:List-Subscribe:List-Help:
+    List-Post:List-Id:References:In-Reply-To:Message-ID:Date:Subject:Cc:
+    To:From:Cc:Date:From:Subject:Sender;
+    bh=iA7rV+qvuquzfbSttPKfu2PmA/X6ojwVejKgj6HsKfw=;
+    b=BP9B2wN0WzpQon4ErG3ETUna/SE6Pc5DkAEOWwmMYT4aGZLOgV9P2Hh8NXj5MM9EFG
+    Uc6JVkj+gk1DV6E6L4Y6csidnARupx64vLVt9oYlcVWlW0kqSHcD34R42GpXSk08BYXk
+    QVJ42RAsaQqqkOry9U0iWjoookl/jtDyuY6Df7bs6i161jMsKOGlJHibvmhIRgGaCTXq
+    1TcEFslH13HgkIkIrDJPEvj/84BhJoqQU9YILSkckplboBbhPJbHyPJGyUvyMJyAhT0A
+    T9p6euhOVZYUEoV9Vvhiy7QU73TeyKbGWf86Ydr35NPgLHtd5QXmnEvEhF7oYxZBHRKm
+    FmtQ==
+ARC-Authentication-Results: i=3; strato.com;
+    dmarc=pass (p=QUARANTINE sp=NONE) header.from="linuxfoundation.org";
+    arc=pass (i=2) smtp.remote-ip=172.234.253.10;
+    dkim=pass header.d="linuxfoundation.org" header.s="korg" header.a="rsa-sha256";
+    dkim-adsp=pass;
+    spf=pass smtp.mailfrom="linux-can+bounces-12803-socketcan=hartkopp.net@vger.kernel.org"
+Authentication-Results: strato.com;
+    dmarc=pass (p=QUARANTINE sp=NONE) header.from="linuxfoundation.org";
+    arc=pass (i=2) smtp.remote-ip=172.234.253.10;
+    dkim=pass header.d="linuxfoundation.org" header.s="korg" header.a="rsa-sha256";
+    dkim-adsp=pass;
+    spf=pass smtp.mailfrom="linux-can+bounces-12803-socketcan=hartkopp.net@vger.kernel.org"
+X-RZG-Expurgate: clean/normal
+X-RZG-Expurgate-ID: 149500::1797434888-9E424F20-0129E50F/0/0
+X-GEM-Spam-Flag: NO
+X-RZG-CLASS-ID: mi00
+Received-SPF: pass
+    (strato.com: domain vger.kernel.org designates 172.234.253.10 as permitted sender)
+    mechanism=ip4;
+    client-ip=172.234.253.10;
+    helo="sea.lore.kernel.org";
+    envelope-from="linux-can+bounces-12803-socketcan=hartkopp.net@vger.kernel.org";
+    receiver=smtpin.rzone.de;
+    identity=mailfrom;
+Received: from sea.lore.kernel.org ([172.234.253.10])
+    by smtpin.rzone.de (RZmta 55.6.3 OK)
+    with ESMTPS id R7f4af2BGFS7YrU
+    (using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256 bits))
+    (Client did not present a certificate)
+    for <socketcan@hartkopp.net>;
+    Wed, 16 Dec 2026 16:28:07 +0100 (CET)
+Received: from smtp.subspace.kernel.org (conduit.subspace.kernel.org [100.77.114.92])
+	by sea.lore.kernel.org (Postfix) with ESMTP id 5FBF2262E9
+	for <socketcan@hartkopp.net>; Wed, 16 Dec 2026 15:28:06 +0000 (UTC)
+ARC-Seal: i=2; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=pass;
+	t=1797434885;
+	b=IBKJs9wBiduznjQjNN4TsZOV+1+ZjpaztocmlZamWyQ132i3w7dWV9/dLDdZnitVDlh3
+	 ijSniiZ4IH2omwsCYuyOE2ZuJyOpAJhm3h0zZtFIISa0Kg40FUrPRkOi7jDMpIM6s6dEI
+	 VPcEBcY/JoEtmdzH+72GA0oXrRpsebXxJEsKGUAprsTmbKRqlTCNlBXq6t2y44naY9m+n
+	 D++jooCjO3Y/kbdX+WWTULm6+MWfaC08otmhLSKl1y15FFzghAoJsV+HZ5fGp0QjRIitj
+	 QoUOeSuzVN6F3BaAFvlkiKqoW0Sd4PqRJtXwjhFgyfZ7vW/w9G6xedbeYUw+699sy3g==
+ARC-Message-Signature: i=2; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1797434885;
+	h=X-Original-To:Received:Received:DKIM-Signature:From:To:Cc:Subject:
+	 Date:Message-ID:X-Mailer:In-Reply-To:References:User-Agent:X-stable:
+	 X-Patchwork-Hint:X-Mailing-List:List-Id:List-Post:List-Help:
+	 List-Subscribe:List-Unsubscribe:List-Owner:Precedence:MIME-Version:
+	 Content-Type:Content-Transfer-Encoding;
+	bh=iA7rV+qvuquzfbSttPKfu2PmA/X6ojwVejKgj6HsKfw=;
+	b=bqtjSUzavWu2WOmK8hs4f7FpuK0DIiqawRuP+VyJkVbt1evo7vkjuTZ8By2GA+F/3aLt
+	 UqosGF/gkI6BHuh/5mylojvCKJsruv1Gqk/3lOoRvJ1JDixcx85803QohgVdm4gKllhof
+	 cZKqr7RfIIDOpFQjjUEB5IlvJLnlRzNWkxzjUJUPGMrhcwRIqDYg6ShYvXTAe1OEbdPl6
+	 kuoBzXduYX8L22paFC44C09RCBjaP8yKu4CFe4DB7pCw5NF954tB/0PebEMboZ2LCwm5/
+	 4pwO43uCoeXPGupu6iVSo+6wdMyVEGAgz0gvKVua+ngo+YHnOBetDNGKlpF3urLd2AA==
+ARC-Authentication-Results: i=2; smtp.subspace.kernel.org; 
+	dkim=pass header.d=linuxfoundation.org header.i=@linuxfoundation.org header.a=rsa-sha256 header.s=korg header.b=nbHhCCUm;
+	arc=pass header.oldest-pass=0 smtp.remote-ip=127.0.0.1
+Received: from localhost.localdomain (localhost [127.0.0.1])
+	by smtp.subspace.kernel.org (Postfix) with ESMTP id 53129606A327;
+	Wed, 16 Dec 2026 15:28:05 +0000 (UTC)
+X-Original-To: linux-can@vger.kernel.org
+ARC-Seal: i=1; d=subspace.kernel.org; s=arc20261015; a=rsa-sha256; cv=none;
+	t=1797434885;
+	b=RU8g4sZLvums5jyiI8efdyb2gdAg0C8/5XzxFyWXE7U1om9nigfqpJzTwdkaNOsGCUai
+	 KhtzKUG5idyAq1WdFp8UJNRs28kOooMy608ChZJv2XGtQSUodBnTitbcm48RSaqNQad8p
+	 VXrXDKiWoKoSvgfg6i/CXqMSrwipi3WXAn6eN5k8t6AnCUPWB2sIp/cnE/FQtghTvbTEf
+	 ebHXc1N37leHDycOaeVmRyRkeGfiEubZEyL2koXqwyO6F8hrHM9v9iw49K1579TWnVx0C
+	 XIyYp3+dbo+hPw4MkY6cCBpsC5hhpq1m2XmlVloUHT9Ct8FLVfjT32jJJkqjNOFLneg==
+ARC-Message-Signature: i=1; d=subspace.kernel.org; s=arc20261015;
+	a=rsa-sha256; c=relaxed/relaxed; t=1797434885;
+	h=Received:DKIM-Signature:From:To:Cc:Subject:Date:Message-ID:X-Mailer:
+	 In-Reply-To:References:User-Agent:X-stable:X-Patchwork-Hint:
+	 MIME-Version:Content-Type:Content-Transfer-Encoding;
+	bh=iA7rV+qvuquzfbSttPKfu2PmA/X6ojwVejKgj6HsKfw=;
+	b=EZDnGhMXcog06XmmyJXryaDvb/TNuRGIaxKEpht/WAPtTynZkeQxLdlaKdHGR8h5dZ6O
+	 Gk7R7AraHjpXs4vIjhN/kmuJwUPH6SdKTwGZV9+EZtIlLqdf1/SsbtvLmxdrVs2NmtKIo
+	 oBZhRFgNaCbcQ8y93AxnzfBAW5O5btg8rx957NCKkTZSBnM4z7SyFCTNWgcBwLSpTx6Bk
+	 /mohzSBIDJYRWKZhqljp+nALH1MH11KpqqFtXov1IS+LaW8WmpskKcf9cuLSU/mCir96S
+	 9EyYfpbj1eSxK7bxm8BlKUyw6rNfyLlsq/pQzAeNPv24gQHhtVn1/PmL/uwyWrDA/EA==
+ARC-Authentication-Results: i=1; smtp.subspace.kernel.org; 
+	dkim=pass header.d=linuxfoundation.org header.i=@linuxfoundation.org header.a=rsa-sha256 header.s=korg header.b=nbHhCCUm;
+	arc=none smtp.remote-ip=100.103.45.18
+Received: from smtp.kernel.org (quasi.space.kernel.org [100.103.45.18])
+	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
+	 key-exchange X25519 server-signature ECDSA (prime256v1))
+	(No client certificate requested)
+	by smtp.subspace.kernel.org (Postfix) with ESMTPS id 0BA48606A31D;
+	Wed, 16 Dec 2026 15:28:04 +0000 (UTC)
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id 1EC0B1F00936;
+	Wed, 16 Dec 2026 15:28:03 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=linuxfoundation.org;
+	s=korg; t=1797434884;
+	bh=iA7rV+qvuquzfbSttPKfu2PmA/X6ojwVejKgj6HsKfw=;
+	h=From:To:Cc:Subject:Date:In-Reply-To:References;
+	b=nbHhCCUmNdjFIPxS2xmhE0i3zG6eCUYQj0dvnYWdaGRvGVoRpH+ku8vnt4iCpeuGD
+	 SvLryaa8TrucoUxG/vp+ydH7vvqnn0fimsQcF9ANfzaAIi1tSMD+KrV8MmCUly+js7
+	 9Vplp+/s/8w+vQc+6SPxvFfnNgqn+7GrRCwGkw4I=
+From: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+To: stable@vger.kernel.org
+Cc: Greg Kroah-Hartman <gregkh@linuxfoundation.org>,
+	patches@lists.linux.dev,
+	=?UTF-8?q?Uwe=20Kleine-K=C3=B6nig=20 ?= <u.kleine-koenig@baylibre.com>,
+	Vincent Mailhol <mailhol@kernel.org>,
+	Rob Herring <robh@kernel.org>,
+	Marc Kleine-Budde <mkl@pengutronix.de>,
+	linux-can@vger.kernel.org,
+	linux-kernel@vger.kernel.org,
+	Jean-Michel Hautbois <jeanmichel.hautbois@yoseli.org>
+Subject: [PATCH 7.3 0504/1124] can: flexcan: Fix probing for m68k/coldfire
+Date: Wed, 16 Dec 2026 15:44:05 +0100
+Message-ID: <20261216145355.102909550@linuxfoundation.org>
+X-Mailer: git-send-email 2.56.1
+In-Reply-To: <20261216145342.712504757@linuxfoundation.org>
+References: <20261216145342.712504757@linuxfoundation.org>
+User-Agent: quilt/0.69
+X-stable: review
+X-Patchwork-Hint: ignore
+X-Mailing-List: linux-can@vger.kernel.org
+List-Id: <linux-can.vger.kernel.org>
+List-Post: <mailto:linux-can@vger.kernel.org>
+List-Help: <mailto:linux-can+help@vger.kernel.org>
+List-Subscribe: <mailto:linux-can+subscribe@vger.kernel.org>
+List-Unsubscribe: <mailto:linux-can+unsubscribe@vger.kernel.org>
+List-Owner: <mailto:linux-can+owner@vger.kernel.org>
+Precedence: list
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+7.3-stable review patch.  If anyone has any objections, please let me know.
+
+------------------
+
+From: Uwe Kleine-König (The Capable Hub) <u.kleine-koenig@baylibre.com>
+
+commit 8691992932377570ec79cbeb2ce5f24748bfe698 upstream.
+
+When determining the device details was reworked in commit 5e6c3454b405
+("net: can: Use device_get_match_data()") there was no replacement for
+the previous handling of non-of instantiated devices via the device's
+id_entry which then results in a NULL pointer exception. The only
+in-tree provider of such a device is arch/m68k/coldfire/device.c.
+
+Given the id_table only contains a single entry just hardcode the result
+of `platform_get_device_id(pdev)->driver_data` and drop the unused
+assignment to .driver_data from the table.
+
+While touching the id table, drop the unusual comma after the terminator
+entry.
+
+Fixes: 5e6c3454b405 ("net: can: Use device_get_match_data()")
+Cc: stable@vger.kernel.org
+Signed-off-by: Uwe Kleine-König (The Capable Hub) <u.kleine-koenig@baylibre.com>
+Link: https://patch.msgid.link/20260618140147.142489-2-u.kleine-koenig@baylibre.com
+Cc: Vincent Mailhol <mailhol@kernel.org>
+Cc: Rob Herring <robh@kernel.org>
+Cc: Marc Kleine-Budde <mkl@pengutronix.de>
+Cc: linux-can@vger.kernel.org
+Cc: linux-kernel@vger.kernel.org
+Cc: Jean-Michel Hautbois <jeanmichel.hautbois@yoseli.org>
+Signed-off-by: Marc Kleine-Budde <mkl@pengutronix.de>
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+---
+ drivers/net/can/flexcan/flexcan-core.c |   12 ++++++++++--
+ 1 file changed, 10 insertions(+), 2 deletions(-)
+
+--- a/drivers/net/can/flexcan/flexcan-core.c
++++ b/drivers/net/can/flexcan/flexcan-core.c
+@@ -2077,10 +2077,9 @@ MODULE_DEVICE_TABLE(of, flexcan_of_match
+ static const struct platform_device_id flexcan_id_table[] = {
+ 	{
+ 		.name = "flexcan-mcf5441x",
+-		.driver_data = (kernel_ulong_t)&fsl_mcf5441x_devtype_data,
+ 	}, {
+ 		/* sentinel */
+-	},
++	}
+ };
+ MODULE_DEVICE_TABLE(platform, flexcan_id_table);
+ 
+@@ -2148,6 +2147,15 @@ static int flexcan_probe(struct platform
+ 		return PTR_ERR(regs);
+ 
+ 	devtype_data = device_get_match_data(&pdev->dev);
++	if (!devtype_data)
++		/*
++		 * If the device was instantiated via the traditional platform
++		 * mechanisms (i.e. not by device tree), device_get_match_data()
++		 * returns NULL. The only remaining such device is mcf_flexcan0
++		 * (defined in arch/m68k/coldfire/device.c). Pick the right
++		 * device type for that.
++		 */
++		devtype_data = &fsl_mcf5441x_devtype_data;
+ 
+ 	if ((devtype_data->quirks & FLEXCAN_QUIRK_SUPPORT_FD) &&
+ 	    !((devtype_data->quirks &
+
+
+

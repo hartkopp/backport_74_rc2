@@ -1,0 +1,227 @@
+X-Envelope-From: <gregkh@linuxfoundation.org>
+X-Envelope-To: <socketcan@hartkopp.net>
+X-Delivery-Time: 1797443244
+X-UID: 1293712
+Return-Path: <gregkh@linuxfoundation.org>
+ARC-Seal: i=1; a=rsa-sha256; t=1797443244; cv=none;
+    d=strato.com; s=strato-dkim-0002;
+    b=fVIv716rSfpq0ROR/8HHz76wY2ufxab97I7lqFecwC6+96onHAaJdmRwscL0p8j6WX
+    GZGt7SBg59ohXXBPyDUjhwSnq8wXbfeh2unS+Z8yHRNEfXtpqfdGUFhozY5d6QSe4L8P
+    tKnlmh/lLyXlNOqCg5j617SkYr5nOgNA5NILBVn0teqPMBakJiX0KaeR1vyplwAcnAH5
+    oO0eKNz91QoBW2m7WWMZUnc7scKHTPJx/7qG0yhCJ0AWrAzSwb3kxtXi5AsuhLOEXh9N
+    0JqulyTuOjJkWwjHEfvjwAQjTI5QKTV+vOQzRo2EWH2/WY4iphLoWPBZvH0TAoevg/bO
+    6G2w==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; t=1797443244;
+    s=strato-dkim-0002; d=strato.com;
+    h=References:In-Reply-To:Message-ID:Date:Subject:Cc:To:From:Cc:Date:
+    From:Subject:Sender;
+    bh=SwevEfdhM037q+LU6SnXELCeDyd7A5l9G9qCnGMA0cs=;
+    b=eVXwEmLVRV8ZI6lUacT0xi4uOqJJiLvQbFr6uWHY5TnmHWB1FFuMcQ09Ikv/WZ126Q
+    s+4KNKI9Z1l0W0/fqZ32GdMlr86/BToHIZAvd4yG9HzFaenCRf1/3LUMf62RDiKw1odA
+    9J45v+JUgtGcprzI1W5nh97im2dsOrNbSCMKzxxyYRM+taWNlSX2qheHfgftawUuHQw2
+    MuF+bRT1vfE1ZNCMp8gwK9i/oKahTLTtj/X2ni9nOCUp3YpsxxtMXP63nV9lJfkYb/QV
+    A0hVGijQrgPL7HbZzhpDUqvYBqKyj3xJSO2nmXUIjmyqk43Z3lC27Ya8XsS898KKAVk8
+    8H9g==
+ARC-Authentication-Results: i=1; strato.com;
+    dmarc=pass (p=QUARANTINE sp=NONE) header.from="linuxfoundation.org";
+    arc=none smtp.remote-ip=172.234.252.31;
+    dkim=pass header.d="linuxfoundation.org" header.s="korg" header.a="rsa-sha256";
+    dkim-adsp=pass;
+    spf=none smtp.mailfrom="gregkh@linuxfoundation.org"
+Authentication-Results: strato.com;
+    dmarc=pass (p=QUARANTINE sp=NONE) header.from="linuxfoundation.org";
+    arc=none smtp.remote-ip=172.234.252.31;
+    dkim=pass header.d="linuxfoundation.org" header.s="korg" header.a="rsa-sha256";
+    dkim-adsp=pass;
+    spf=none smtp.mailfrom="gregkh@linuxfoundation.org"
+X-RZG-Expurgate: clean/normal
+X-RZG-Expurgate-ID: 149500::1797443244-BA23F3DD-72A5D1A3/0/0
+X-GEM-Spam-Flag: NO
+X-RZG-CLASS-ID: mi00
+Received-SPF: none
+    client-ip=172.234.252.31;
+    helo="sea.source.kernel.org";
+    envelope-from="gregkh@linuxfoundation.org";
+    receiver=smtpin.rzone.de;
+    identity=mailfrom;
+Received: from sea.source.kernel.org ([172.234.252.31])
+    by smtpin.rzone.de (RZmta 55.6.3 OK)
+    with ESMTPS id Xfb3e62BGHlNrQr
+    (using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256 bits))
+    (Client did not present a certificate)
+    for <socketcan@hartkopp.net>;
+    Wed, 16 Dec 2026 18:47:23 +0100 (CET)
+Received: from smtp.kernel.org (quasi.space.kernel.org [100.103.45.18])
+	by sea.source.kernel.org (Postfix) with ESMTP id 702FC41796;
+	Wed, 16 Dec 2026 17:47:22 +0000 (UTC)
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id C5E0F1F00936;
+	Wed, 16 Dec 2026 17:47:21 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=linuxfoundation.org;
+	s=korg; t=1797443242;
+	bh=SwevEfdhM037q+LU6SnXELCeDyd7A5l9G9qCnGMA0cs=;
+	h=From:To:Cc:Subject:Date:In-Reply-To:References;
+	b=cOlw8tSnyeDJOLNr8NNdRb57zE1w9LCFKE8+YSmqpwr120YP6ji9QzAE3/CT5qTQZ
+	 GecmxpT7YNrcstb17/7vTYvLqx2taIlk6NXP8oOtWeiukrMnGPngirc27EXFvAQeAH
+	 Bsup2gr9rejUwptIiAwJW1tYUmzUkcNFMFFhz7ws=
+From: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+To: stable@vger.kernel.org
+Cc: Greg Kroah-Hartman <gregkh@linuxfoundation.org>,
+	patches@lists.linux.dev,
+	Oliver Hartkopp <socketcan@hartkopp.net>,
+	Marc Kleine-Budde <mkl@pengutronix.de>
+Subject: [PATCH 6.6 315/631] can: bcm: copy the CAN frames outside of lock_sock()
+Date: Wed, 16 Dec 2026 15:48:11 +0100
+Message-ID: <20261216145302.421303704@linuxfoundation.org>
+X-Mailer: git-send-email 2.56.1
+In-Reply-To: <20261216145253.832805489@linuxfoundation.org>
+References: <20261216145253.832805489@linuxfoundation.org>
+User-Agent: quilt/0.69
+X-stable: review
+X-Patchwork-Hint: ignore
+MIME-Version: 1.0
+Content-Transfer-Encoding: 8bit
+
+6.6-stable review patch.  If anyone has any objections, please let me know.
+
+------------------
+
+From: Oliver Hartkopp <socketcan@hartkopp.net>
+
+commit a2bdc43c05f92628c824fbee497d0f1e7bc47893 upstream.
+
+bcm_sendmsg() copies the CAN frames of TX_SETUP, RX_SETUP and TX_SEND
+from user space while holding lock_sock(). A copy that faults or
+stalls, e.g. on a FUSE backed mapping, holds lock_sock() for its whole
+duration.
+
+bcm_notify() takes lock_sock() of every CAN_BCM socket in the namespace
+of a vanishing CAN device while holding RTNL, independent of the
+binding of the socket. So a stalled copy on any CAN_BCM socket can
+block RTNL on the unregistration or namespace change of a CAN device in
+this namespace, e.g. of a vcan device in an unprivileged user and
+network namespace.
+
+Copy the CAN frames that the opcode handler reads to kernel memory
+before lock_sock() and hand them to the handlers with a kvec based
+msghdr. bcm_tx_setup(), bcm_rx_setup() and bcm_tx_send() keep their
+checks and read the frames with memcpy_from_msg() as before. Up to
+sizeof(struct canfd_frame) bytes, i.e. a single CAN FD frame or up to
+four CAN CC frames, are copied to a buffer on the stack, more frames to
+a kvmalloc() buffer of up to MAX_NFRAMES + 1 CAN FD frames.
+
+As the frames are copied before lock_sock() now, a failing copy is
+reported before the error conditions that are checked under
+lock_sock(). This is in line with POSIX, which does not define an
+order in which multiple error conditions are detected and reported.
+
+The generic SOL_SOCKET options in sk_setsockopt() and sk_getsockopt(),
+e.g. SO_ATTACH_FILTER, still access user space under the socket lock.
+This is not specific to CAN_BCM and not addressed by this patch.
+
+Fixes: ffd980f976e7 ("[CAN]: Add broadcast manager (bcm) protocol")
+Cc: stable@vger.kernel.org
+Signed-off-by: Oliver Hartkopp <socketcan@hartkopp.net>
+Link: https://patch.msgid.link/20261120-can-bcmlock-memcg-v7-1-f6b84f5257b1@hartkopp.net
+Signed-off-by: Marc Kleine-Budde <mkl@pengutronix.de>
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+---
+ net/can/bcm.c |   55 ++++++++++++++++++++++++++++++++++++++++++++++++++++---
+ 1 file changed, 52 insertions(+), 3 deletions(-)
+
+--- a/net/can/bcm.c
++++ b/net/can/bcm.c
+@@ -1593,6 +1593,11 @@ static int bcm_sendmsg(struct socket *so
+ 	struct bcm_sock *bo = bcm_sk(sk);
+ 	int ifindex;
+ 	struct bcm_msg_head msg_head;
++	struct msghdr fmsg = {};	/* CAN frames copied to kernel memory */
++	struct kvec kv;
++	struct canfd_frame sframe;	/* stack buffer for up to CANFD_MTU bytes */
++	void *frames = &sframe;
++	size_t flen = 0;
+ 	int cfsiz;
+ 	int ret; /* read bytes or error codes as return value */
+ 
+@@ -1613,6 +1618,47 @@ static int bcm_sendmsg(struct socket *so
+ 	if ((size - MHSIZ) % cfsiz)
+ 		return -EINVAL;
+ 
++	/* Copy the CAN frames from user space before lock_sock(), so a
++	 * stalled copy can not block bcm_notify() waiting for lock_sock()
++	 * under RTNL. Only the frames the opcode handler reads are copied.
++	 * The handlers keep their checks and read the frames from fmsg.
++	 */
++	switch (msg_head.opcode) {
++	case TX_SETUP:
++		if (msg_head.nframes >= 1 && msg_head.nframes <= MAX_NFRAMES)
++			flen = msg_head.nframes * cfsiz;
++		break;
++
++	case RX_SETUP:
++		if (!(msg_head.flags & RX_FILTER_ID) &&
++		    msg_head.nframes <= MAX_NFRAMES + 1)
++			flen = msg_head.nframes * cfsiz;
++		break;
++
++	case TX_SEND:
++		if (msg_head.nframes == 1 && size == cfsiz + MHSIZ)
++			flen = cfsiz;
++		break;
++	}
++
++	/* a message with missing frames still fails in the handler */
++	flen = min(flen, msg_data_left(msg));
++
++	if (flen > sizeof(sframe)) {
++		frames = kvmalloc(flen, GFP_KERNEL);
++		if (!frames)
++			return -ENOMEM;
++	}
++
++	if (!copy_from_iter_full(frames, flen, &msg->msg_iter)) {
++		ret = -EFAULT;
++		goto out_free;
++	}
++
++	kv.iov_base = frames;
++	kv.iov_len = flen;
++	iov_iter_kvec(&fmsg.msg_iter, ITER_SOURCE, &kv, 1, flen);
++
+ 	lock_sock(sk);
+ 
+ 	/* Re-validate under the socket lock: a concurrent bcm_notify()
+@@ -1671,11 +1717,11 @@ static int bcm_sendmsg(struct socket *so
+ 	switch (msg_head.opcode) {
+ 
+ 	case TX_SETUP:
+-		ret = bcm_tx_setup(&msg_head, msg, ifindex, sk);
++		ret = bcm_tx_setup(&msg_head, &fmsg, ifindex, sk);
+ 		break;
+ 
+ 	case RX_SETUP:
+-		ret = bcm_rx_setup(&msg_head, msg, ifindex, sk);
++		ret = bcm_rx_setup(&msg_head, &fmsg, ifindex, sk);
+ 		break;
+ 
+ 	case TX_DELETE:
+@@ -1709,7 +1755,7 @@ static int bcm_sendmsg(struct socket *so
+ 		if ((msg_head.nframes != 1) || (size != cfsiz + MHSIZ))
+ 			ret = -EINVAL;
+ 		else
+-			ret = bcm_tx_send(msg, ifindex, sk, cfsiz);
++			ret = bcm_tx_send(&fmsg, ifindex, sk, cfsiz);
+ 		break;
+ 
+ 	default:
+@@ -1719,6 +1765,9 @@ static int bcm_sendmsg(struct socket *so
+ 
+ out_release:
+ 	release_sock(sk);
++out_free:
++	if (frames != &sframe)
++		kvfree(frames);
+ 
+ 	return ret;
+ }
+
+

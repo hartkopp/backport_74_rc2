@@ -1,0 +1,675 @@
+X-Envelope-From: <gregkh@linuxfoundation.org>
+X-Envelope-To: <socketcan@hartkopp.net>
+X-Delivery-Time: 1797426907
+X-UID: 1293392
+Return-Path: <gregkh@linuxfoundation.org>
+ARC-Seal: i=1; a=rsa-sha256; t=1797426907; cv=none;
+    d=strato.com; s=strato-dkim-0002;
+    b=UM9rwXQNRXVe3kyE+HJvWHSWpjp44LWqpx2XxtJ5qiNgoOMeHCPf05541jRv39yXF3
+    /OxXozbxaiq/R8CKWZrba/sP8zBRZ+DJDbQ44s1v6fa+2ZASoh1QvXiGuszoS46vcPUd
+    5LWXXr9/EZnx+AHUKtEfpCZIe9luhHlRFkpDGaqRwiD8Ao+oWD9t6eqLBVC8Y34XlzaE
+    X4iyC20TDohaUI+dMtrXpNY2HEZXxVcQsp8ZJkBRfqgLzaN4P31c+DUp+zGoVmWsjWNa
+    2IgRe6kvmk1yKkUdGsP7iOf+OcS6ZI/J199DmOLg+TRGX7HtAP3s3nhiLTzTXIamQZVs
+    7Djg==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; t=1797426907;
+    s=strato-dkim-0002; d=strato.com;
+    h=Message-ID:In-Reply-To:Date:From:Cc:To:Subject:Cc:Date:From:Subject:
+    Sender;
+    bh=U2s57lCpFyuZVT39o7uI/3qgSDxXtcTZTHDydIfJyGM=;
+    b=B3QL9a/K3V596AXkFgT9qqX7DPiXg0Yl02tzaOiAHQA1t/rzR1q7Hr7hRBp6lQXP8J
+    qx0K1pmpH/VQr2ZM59HFyJOx4qwJcCfbH/BwiA4+LUK2RkKQh887/rUaOhml+CuNBcoC
+    /U3rYAoizVpckDnXQsfz1EHIxbk/Pb+c4Ir3uOW2RLshB42SX+ONen7brnaXzeH8OGhV
+    EqNgEfjNzdvPa/N+qSpI5YP8AgCv2h8u7/gAP+7Q4GULFdEivKRNqFmzO4r3Lb8sXJai
+    UiVZgVqP1jsA02NFySJlZSXFq+cfjsjLyQ/5VVYZDzBPhGNw2SRhTpuOeNbiQuF2ZOXD
+    0x5g==
+ARC-Authentication-Results: i=1; strato.com;
+    dmarc=pass (p=QUARANTINE sp=NONE) header.from="linuxfoundation.org";
+    arc=none smtp.remote-ip=2600:3c0a:e001:78e:0:1991:8:25;
+    dkim=pass header.d="linuxfoundation.org" header.s="korg" header.a="rsa-sha256";
+    dkim-adsp=pass;
+    spf=none smtp.mailfrom="gregkh@linuxfoundation.org"
+Authentication-Results: strato.com;
+    dmarc=pass (p=QUARANTINE sp=NONE) header.from="linuxfoundation.org";
+    arc=none smtp.remote-ip=2600:3c0a:e001:78e:0:1991:8:25;
+    dkim=pass header.d="linuxfoundation.org" header.s="korg" header.a="rsa-sha256";
+    dkim-adsp=pass;
+    spf=none smtp.mailfrom="gregkh@linuxfoundation.org"
+X-RZG-Expurgate: clean/normal
+X-RZG-Expurgate-ID: 149500::1797426907-65745CEF-EF60E870/0/0
+X-GEM-Spam-Flag: NO
+X-RZG-CLASS-ID: mi00
+Received-SPF: none
+    client-ip=2600:3c0a:e001:78e:0:1991:8:25;
+    helo="sea.source.kernel.org";
+    envelope-from="gregkh@linuxfoundation.org";
+    receiver=smtpin.rzone.de;
+    identity=mailfrom;
+Received: from sea.source.kernel.org ([IPv6:2600:3c0a:e001:78e:0:1991:8:25])
+    by smtpin.rzone.de (RZmta 55.6.3 OK)
+    with ESMTPS id Eb1f2e2BGDF6Ve7
+    (using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256 bits))
+    (Client did not present a certificate)
+    for <socketcan@hartkopp.net>;
+    Wed, 16 Dec 2026 14:15:06 +0100 (CET)
+Received: from smtp.kernel.org (quasi.space.kernel.org [100.103.45.18])
+	by sea.source.kernel.org (Postfix) with ESMTP id 6B67D449B1;
+	Wed, 16 Dec 2026 13:15:05 +0000 (UTC)
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id 9CB321F01568;
+	Wed, 16 Dec 2026 13:15:04 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=linuxfoundation.org;
+	s=korg; t=1797426905;
+	bh=U2s57lCpFyuZVT39o7uI/3qgSDxXtcTZTHDydIfJyGM=;
+	h=Subject:To:Cc:From:Date:In-Reply-To;
+	b=0X4C8sBNt4vbObe4uhTK3iUmmjdIo3KFx4rSkBKuaa2cqbkv5Ce71cWEvJRzY7tye
+	 s7Q5E4Sm2Tm2f1p0WFyEM+iWQnNv7Ku8Rj5U1CpYFuD4Zcwydg1rRuULmY4dt4mrCg
+	 AkG0JEufECzPL17HwGuhJpX1wcuj61N9tQTdpb9c=
+Subject: Patch "can: bcm: do not remove the procfs entry in bcm_notify()" has been added to the 6.18-stable tree
+To: gregkh@linuxfoundation.org,mkl@pengutronix.de,sashal@kernel.org,socketcan@hartkopp.net
+Cc: <stable-commits@vger.kernel.org>
+From: <gregkh@linuxfoundation.org>
+Date: Wed, 16 Dec 2026 14:14:28 +0100
+In-Reply-To: <20261215185529.1507899-1-sashal@kernel.org>
+Message-ID: <2026121628-headway-shoptalk-35e8@gregkh>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=ANSI_X3.4-1968
+Content-Transfer-Encoding: 8bit
+X-stable: commit
+X-Patchwork-Hint: ignore
+
+
+This is a note to let you know that I've just added the patch titled
+
+    can: bcm: do not remove the procfs entry in bcm_notify()
+
+to the 6.18-stable tree which can be found at:
+    http://www.kernel.org/git/?p=linux/kernel/git/stable/stable-queue.git;a=summary
+
+The filename of the patch is:
+     can-bcm-do-not-remove-the-procfs-entry-in-bcm_notify.patch
+and it can be found in the queue-6.18 subdirectory.
+
+If you, or anyone else, feels it should not be added to the stable tree,
+please let <stable@vger.kernel.org> know about it.
+
+
+From stable+bounces-442367-greg=kroah.com@vger.kernel.org Tue Dec 15 19:56:11 2026
+From: Sasha Levin <sashal@kernel.org>
+Date: Tue, 15 Dec 2026 13:56:04 -0500
+Subject: can: bcm: do not remove the procfs entry in bcm_notify()
+To: stable@vger.kernel.org
+Cc: Oliver Hartkopp <socketcan@hartkopp.net>, Marc Kleine-Budde <mkl@pengutronix.de>, Sasha Levin <sashal@kernel.org>
+Message-ID: <20261215185529.1507899-1-sashal@kernel.org>
+
+From: Oliver Hartkopp <socketcan@hartkopp.net>
+
+[ Upstream commit 2caf66eca1bcbe77e47cd52e183bc65c25fa93b7 ]
+
+bcm_notify() removes the procfs entry of a CAN_BCM socket that is bound
+to a vanishing CAN device with remove_proc_entry() while holding RTNL.
+remove_proc_entry() waits for all running readers of this entry. A
+reader of /proc/net/can-bcm/<inode> that stalls in its copy to user
+space, e.g. on a FUSE backed mapping, therefore blocks RTNL on the
+unregistration or namespace change of the bound CAN device.
+
+The entry has been removed in bcm_notify() so that a later
+bcm_connect() of the unbound socket can register it again without a
+"proc_dir_entry already registered" warning.
+
+The CAN_BCM socket itself stays usable after a NETDEV_UNREGISTER:
+bcm_notify() only unbinds it and reports ENODEV, so the application can
+connect() the socket again, e.g. to a re-created CAN device. The name
+of the procfs entry is the inode number of the socket, which does not
+change until the socket is closed.
+
+Keep the procfs entry until bcm_release() instead, which removes it
+after the socket has left the notifier list and without holding RTNL.
+bcm_connect() only creates the entry, if it does not exist yet.
+bcm_proc_show() reports an unbound socket as "unbound" instead of
+showing the cleared ifindex as "any".
+
+As bcm_proc_show() can now run while the socket is bound or unbound, it
+reads bo->ifindex locklessly with READ_ONCE() and the writers use
+WRITE_ONCE(). The NETDEV_DOWN handling in bcm_notify(), which runs
+without lock_sock(), reads bo->bound and bo->ifindex with READ_ONCE()
+as well. bo->ifindex is still only modified under lock_sock(). A
+concurrent bind or unbind may show an intermediate state in the procfs
+output, which is acceptable for this debug information.
+
+Fixes: 76fe372ccb81 ("can: bcm: Remove proc entry when dev is unregistered.")
+Cc: stable@vger.kernel.org
+Signed-off-by: Oliver Hartkopp <socketcan@hartkopp.net>
+Link: https://patch.msgid.link/20261120-can-bcmlock-memcg-v7-2-f6b84f5257b1@hartkopp.net
+Signed-off-by: Marc Kleine-Budde <mkl@pengutronix.de>
+[ sashal: Kept the existing sprintf() with %lu to match the return type of sock_i_ino(). ]
+Signed-off-by: Sasha Levin <sashal@kernel.org>
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+---
+ net/can/bcm.c |   33 +++++++++++++++------------------
+ 1 file changed, 15 insertions(+), 18 deletions(-)
+
+--- a/net/can/bcm.c
++++ b/net/can/bcm.c
+@@ -218,13 +218,18 @@ static int bcm_proc_show(struct seq_file
+ 	struct net *net = m->private;
+ 	struct sock *sk = (struct sock *)pde_data(m->file->f_inode);
+ 	struct bcm_sock *bo = bcm_sk(sk);
++	int ifindex = READ_ONCE(bo->ifindex);
+ 	struct bcm_op *op;
+ 
+ 	seq_printf(m, ">>> socket %pK", sk->sk_socket);
+ 	seq_printf(m, " / sk %pK", sk);
+ 	seq_printf(m, " / bo %pK", bo);
+ 	seq_printf(m, " / dropped %lu", bo->dropped_usr_msgs);
+-	seq_printf(m, " / bound %s", bcm_proc_getifname(net, ifname, bo->ifindex));
++	if (READ_ONCE(bo->bound))
++		seq_printf(m, " / bound %s",
++			   bcm_proc_getifname(net, ifname, ifindex));
++	else
++		seq_puts(m, " / unbound");
+ 	seq_printf(m, " <<<\n");
+ 
+ 	rcu_read_lock();
+@@ -1855,19 +1860,9 @@ static void bcm_notify(struct bcm_sock *
+ 
+ 		/* remove device reference, if this is our bound device */
+ 		if (bo->bound && bo->ifindex == dev->ifindex) {
+-#if IS_ENABLED(CONFIG_PROC_FS)
+-			if (sock_net(sk)->can.bcmproc_dir && bo->bcm_proc_read) {
+-				remove_proc_entry(bo->procname, sock_net(sk)->can.bcmproc_dir);
+-				bo->bcm_proc_read = NULL;
+-			}
+-#endif
+-			/* Paired with the lockless fast-path check in
+-			 * bcm_sendmsg(); bo->ifindex itself is only ever
+-			 * accessed under lock_sock() so it needs no
+-			 * annotation.
+-			 */
++			/* pairs with the lockless check in bcm_sendmsg() */
+ 			WRITE_ONCE(bo->bound, 0);
+-			bo->ifindex = 0;
++			WRITE_ONCE(bo->ifindex, 0);
+ 			notify_enodev = 1;
+ 		}
+ 
+@@ -1881,7 +1876,8 @@ static void bcm_notify(struct bcm_sock *
+ 		break;
+ 
+ 	case NETDEV_DOWN:
+-		if (bo->bound && bo->ifindex == dev->ifindex) {
++		if (READ_ONCE(bo->bound) &&
++		    READ_ONCE(bo->ifindex) == dev->ifindex) {
+ 			sk->sk_err = ENETDOWN;
+ 			if (!sock_flag(sk, SOCK_DEAD))
+ 				sk_error_report(sk);
+@@ -2002,7 +1998,7 @@ static int bcm_release(struct socket *so
+ 	/* remove device reference */
+ 	if (bo->bound) {
+ 		WRITE_ONCE(bo->bound, 0);
+-		bo->ifindex = 0;
++		WRITE_ONCE(bo->ifindex, 0);
+ 	}
+ 
+ 	mutex_unlock(&bo->conf_lock);
+@@ -2050,16 +2046,17 @@ static int bcm_connect(struct socket *so
+ 			goto fail;
+ 		}
+ 
+-		bo->ifindex = dev->ifindex;
++		WRITE_ONCE(bo->ifindex, dev->ifindex);
+ 		dev_put(dev);
+ 
+ 	} else {
+ 		/* no interface reference for ifindex = 0 ('any' CAN device) */
+-		bo->ifindex = 0;
++		WRITE_ONCE(bo->ifindex, 0);
+ 	}
+ 
+ #if IS_ENABLED(CONFIG_PROC_FS)
+-	if (net->can.bcmproc_dir) {
++	/* create the procfs entry once, it is removed in bcm_release() */
++	if (net->can.bcmproc_dir && !bo->bcm_proc_read) {
+ 		/* unique socket address as filename */
+ 		sprintf(bo->procname, "%lu", sock_i_ino(sk));
+ 		bo->bcm_proc_read = proc_create_net_single(bo->procname, 0644,
+
+
+Patches currently in stable-queue which might be from sashal@kernel.org are
+
+queue-6.18/iio-adc-mcp3564-reject-devices-without-match-data.patch
+queue-6.18/mm-hugetlb-charge-the-copy-made-at-fork-to-the-paren.patch
+queue-6.18/tracing-properly-match-strings-that-start-with-numbe.patch
+queue-6.18/ice-fix-computation-of-etf-timestamps-for-e830.patch
+queue-6.18/tcp-reject-rtt-samples-from-tsecr-above-120-s.patch
+queue-6.18/perf-skip-pmu_ctx-based-on-event_type.patch
+queue-6.18/bpf-use-dedicated-workqueue-for-freeing-bpf-programs.patch
+queue-6.18/net-mlx5e-fix-ipsec-sa-modify-stats-update-race.patch
+queue-6.18/s390-vmem-support-2g-page-splitting-for-kasan-shadow.patch
+queue-6.18/iio-dac-ad5758-fix-the-4-ma-to-20-ma-current-range.patch
+queue-6.18/tipc-reject-syn-sent-from-a-connection-oriented-sock.patch
+queue-6.18/net-mlx5e-stop-counting-packets-dropped-by-ipsec-rx-.patch
+queue-6.18/bluetooth-hci-always-use-the-identity-address-when-i.patch
+queue-6.18/net-change-sk_filter_reason-to-return-the-reason-by-.patch
+queue-6.18/drm-xe-guc-sanity-check-guc-reported-hwconfig-table-.patch
+queue-6.18/pinctrl-ocelot-use-a-raw-spinlock-for-the-gpio-regma.patch
+queue-6.18/gtp-don-t-account-echo-responses-to-the-ingress-devi.patch
+queue-6.18/btrfs-fix-double-release-of-data-space-on-failed-direct-io-cow-write.patch
+queue-6.18/drm-xe-guc-scale-suspend-wait-timeout-with-preempt-t.patch
+queue-6.18/s390-mm-skip-holes-in-identity-mapping-in-set_memory.patch
+queue-6.18/regulator-tps65132-fix-incorrect-bits-for-vneg-vpos-.patch
+queue-6.18/rdma-bnxt_re-do-not-treat-cq-error-notification-as-a.patch
+queue-6.18/iio-accel-adxl345-select-iio_buffer-and-iio_kfifo_bu.patch
+queue-6.18/gpio-tc358762-fix-reset-gpio-handling.patch
+queue-6.18/net-mlx5-fix-roce-steering-use-after-free-on-eswitch.patch
+queue-6.18/drm-i915-gem-count-mapped-pages-in-a-folio.patch
+queue-6.18/gpio-omap-handle-debounce-clock-preparation-failure.patch
+queue-6.18/nvmet-accept-ana-group-id-nvmet_max_anagrps-in-confi.patch
+queue-6.18/bpf-sockmap-write-sg.start-when-recvmsg-faults.patch
+queue-6.18/ipv4-do-not-trust-icmp-locked-pmtu-while-forwarding.patch
+queue-6.18/cgroup-cpuset-don-t-allow-a-child-root-partition-und.patch
+queue-6.18/gve-fix-sw-coalescing-when-hw-gro-is-used.patch
+queue-6.18/drm-bridge-nwl-dsi-move-dsi-host-disablement-to-atom.patch
+queue-6.18/selftests-powerpc-override-emit_tests-instead-of-the.patch
+queue-6.18/asoc-tas2781-fix-wrong-config-count-used-in-fw-heade.patch
+queue-6.18/perf-jevents-don-t-encode-msrs-with-no-value.patch
+queue-6.18/virtio_net-disable-af_xdp-pools-on-queues-above-curr.patch
+queue-6.18/net-mlx5e-serialize-ipsec-netevent-mac-snapshots.patch
+queue-6.18/tee-qcomtee-user-check-the-parameter-count-from-the-.patch
+queue-6.18/tcp-don-t-let-__tcp_set_rto-return-0.patch
+queue-6.18/tools-bootconfig-reject-extra-positional-operands.patch
+queue-6.18/tools-gpio-gpio-watch-do-not-clobber-errno-on-read-e.patch
+queue-6.18/bpf-sockmap-don-t-let-an-sk_drop-verdict-stick.patch
+queue-6.18/s390-remove-cond_resched-calls.patch
+queue-6.18/wifi-iwlwifi-fw-remove-support-of-several-iwl_lari_config_change_cmd-versions.patch
+queue-6.18/accel-rocket-release-the-shared-device-s-devres-on-t.patch
+queue-6.18/xfrm-hold-migrated-states-through-rollback.patch
+queue-6.18/veth-wake-the-peer-txq-when-deleting-napi.patch
+queue-6.18/net-leave-sk_stream_wait_memory-once-the-socket-is-d.patch
+queue-6.18/asoc-meson-aiu-fifo-prevent-sleeping-when-spinlock-i.patch
+queue-6.18/asoc-qcom-audioreach-fix-payload_size-in-audioreach_.patch
+queue-6.18/pinctrl-scmi-map-the-schmitt-trigger-enable-to-its-s.patch
+queue-6.18/ext4-return-einval-on-hole-in-ext4_convert_unwritten_extents_atomic.patch
+queue-6.18/bnxt_en-return-the-ring_free-status-to-callers.patch
+queue-6.18/powerpc-perf-vpa-dtl-use-gfp_atomic-for-dtl-buffer-a.patch
+queue-6.18/xsk-fix-xsk_addrs-slab-leak-on-multi-buffer-error-pa.patch
+queue-6.18/sched_ext-drop-unlocked-scx_rq_clock_invalidate-from.patch
+queue-6.18/bnxt_en-stop-dma-before-releasing-rings-the-firmware.patch
+queue-6.18/alsa-memalloc-fix-dma-allocation-retry-cleanup.patch
+queue-6.18/alsa-compress-set-metadata_set-only-after-successful.patch
+queue-6.18/md-raid5-fix-uaf-on-io-across-the-reshape-position.patch
+queue-6.18/psp-validate-protocol-before-mutating-skb-in-psp_dev_encapsulate.patch
+queue-6.18/drm-i915-pxp-access-the-component-data-under-lock-wh.patch
+queue-6.18/xhci-check-for-halted-host-before-accessing-virt-dev.patch
+queue-6.18/accel-rocket-check-allocations-before-use.patch
+queue-6.18/drm-xe-bump-the-lru-on-a-successful-page-fault.patch
+queue-6.18/tee-shm-don-t-warn-on-an-oversized-page-array-in-register_shm_helper.patch
+queue-6.18/uprobes-avoid-postponing-return-probe-srcu-lease-exp.patch
+queue-6.18/bnxt_en-check-hwrm-response-if-completion-never-arri.patch
+queue-6.18/net-mlx5e-copy-back-only-replay_esn-after-an-ipsec-e.patch
+queue-6.18/ipv6-do-not-wait-for-a-running-gc-in-ip6_dst_gc.patch
+queue-6.18/hwmon-pmbus-max34440-do-not-treat-ascii-mfr_revision-as-max34451etna6.patch
+queue-6.18/drm-nouveau-fifo-use-global-nonstall-event-on-legacy.patch
+queue-6.18/perf-test-probe_vfs_getname-also-look-for-the-probe-.patch
+queue-6.18/alsa-doc-cs35l56-point-to-kernel.org-firmware-reposi.patch
+queue-6.18/bpf-sockmap-give-no-progs-to-a-tcp-listener.patch
+queue-6.18/accel-qaic-harden-checks-in-bo-execute-and-wait-ioct.patch
+queue-6.18/amt-require-an-exact-ipv4-sized-ifla_amt_-local-disc.patch
+queue-6.18/powerpc-pasemi-defer-nemo-irq-initialization.patch
+queue-6.18/perf-clean-up-perf-ctx-time.patch
+queue-6.18/bpf-destroy-inode-storage-after-an-rcu-grace-period.patch
+queue-6.18/gpio-mvebu-report-the-pwm-line-s-own-enable-bit.patch
+queue-6.18/af_packet-prepare-the-virtio-header-before-reserving.patch
+queue-6.18/amdkfd-introduce-kfd_create_process_sysfs-as-a-separate-function.patch
+queue-6.18/rdma-nldev-reply-to-rdma_nldev_cmd_stat_del-with-its.patch
+queue-6.18/scsi-qla2xxx-take-the-port-from-isp-control-status.patch
+queue-6.18/bpf-hold-map-btf-for-the-memory-allocator-destructor.patch
+queue-6.18/drm-xe-irq-always-free-requested-irqs-on-uninstall.patch
+queue-6.18/x86-kprobes-fix-boundary-check-in-insn_jump_into_ran.patch
+queue-6.18/alsa-hda-realtek-fix-incorrect-fixup-definitions-in-.patch
+queue-6.18/perf-test-probe_vfs_getname-fix-missing-debuginfo-de.patch
+queue-6.18/bluetooth-hci_core-add-hci_free_adv_instance.patch
+queue-6.18/nvme-fix-command-effects-log-lifetime-for-multipath-.patch
+queue-6.18/usb-dwc3-host-fix-dangling-xhci-pointer-on-init-fail.patch
+queue-6.18/tools-bootconfig-makefile-create-destination-directo.patch
+queue-6.18/drm-nouveau-intr-do-not-unmask-hardware-interrupts-w.patch
+queue-6.18/ext4-do-not-advance-i_size-on-a-buffered-write-that-copied-nothing.patch
+queue-6.18/net-fix-xfrm_state-refcount-underflow-and-leak-in-sk.patch
+queue-6.18/drm-i915-alpm-track-the-configured-transcoder-lifetime.patch
+queue-6.18/bnxt_en-refuse-to-open-a-device-with-stopped-dma.patch
+queue-6.18/usb-cdc-acm-refuse-writes-after-disconnect.patch
+queue-6.18/bluetooth-vhci-flush-suspend-work-after-removing-deb.patch
+queue-6.18/accel-rocket-request-the-core-clocks-by-name.patch
+queue-6.18/drm-amdkfd-invalidate-destroyed-events-and-track-all-active-waiters.patch
+queue-6.18/workqueue-fix-drain_workqueue-missing-work-items-cha.patch
+queue-6.18/drm-i915-guc-range-check-guc-provided-engine-class-a.patch
+queue-6.18/arm64-drop-stdint.h-type-overrides-from-asm-neon-int.patch
+queue-6.18/can-netlink-fix-static-fd-non-iso-mode-validation.patch
+queue-6.18/drm-i915-backlight-provide-clear-description-on-how-backlight-level-is-controlled.patch
+queue-6.18/rdma-bnxt_re-remove-shared-page-mmap-entry-on-alloc_.patch
+queue-6.18/ipv6-ioam6-do-not-modify-shared-tuninfo-eh.nexthdr.patch
+queue-6.18/drm-amdgpu-add-helper-for-determining-removable-devices-usb4-tb.patch
+queue-6.18/gpiolib-let-the-character-device-free-its-irqs-first-on-chip-removal.patch
+queue-6.18/xarray-clear-the-new-head-s-parent-before-freeing-th.patch
+queue-6.18/ip_gre-clear-the-optional-gre-fields-in-ipgre_header.patch
+queue-6.18/sctp-validate-sack-pull-length-against-chunk-length-.patch
+queue-6.18/rdma-mlx4-fix-stale-umem-and-mtt-state-after-rereg_m.patch
+queue-6.18/tcp-correct-wscale-mismatch-in-tcp_acceptable_seq.patch
+queue-6.18/drm-amdgpu-preserve-userqueue-wptr-bo-relative-offset.patch
+queue-6.18/drm-msm-a6xx-sync-latest-register-definitions.patch
+queue-6.18/wifi-mac80211-reject-a-monitor-channel-without-a-run.patch
+queue-6.18/gpio-mvebu-don-t-re-mask-irqs-unmasked-during-early-.patch
+queue-6.18/regulator-axp20x-axp313a-set-ramp_delay.patch
+queue-6.18/net-make-room-for-the-tunnel-header-in-skb_segment_l.patch
+queue-6.18/drm-xe-bo-use-scope-based-runtime-pm.patch
+queue-6.18/usb-dwc3-fix-use-of-destroyed-dwc-connect_mutex-on-g.patch
+queue-6.18/can-bcm-do-not-remove-the-procfs-entry-in-bcm_notify.patch
+queue-6.18/cxl-region-reject-a-repeat-write-of-an-endpoint-deco.patch
+queue-6.18/arm-dts-samsung-exynos4210-fix-bluetooth-nodes.patch
+queue-6.18/perf-core-preserve-parent-lost-counts-in-inherited-g.patch
+queue-6.18/xfrm-espintcp-select-receive-path-by-skb-protocol.patch
+queue-6.18/bonding-reject-ieee-802.15.4-and-6lowpan-devices-in-.patch
+queue-6.18/bluetooth-hci_qca-don-t-use-the-serdev-port-after-a-failed-reopen.patch
+queue-6.18/asoc-codecs-wcd934x-keep-mclk-enabled-so-init-writes.patch
+queue-6.18/cgroup-cpuset-don-t-access-cpuset_cgrp_subsys.root-i.patch
+queue-6.18/perf-intel-bts-free-the-old-snapshot-reference-array.patch
+queue-6.18/asoc-mediatek-mt8195-fix-etdm3_out-dai-startup-error.patch
+queue-6.18/rdma-bnxt_re-honor-a-completion-that-races-with-a-wa.patch
+queue-6.18/ipvs-update-flags-and-seqs-in-backup-server-under-lo.patch
+queue-6.18/gpio-mvebu-fix-armada-xp-per-cpu-mask-register-save-.patch
+queue-6.18/tracing-restrict-perf-filters-that-read-kernel-strin.patch
+queue-6.18/s390-pci-migrate-s390-irq-logic-to-irq-domain-api.patch
+queue-6.18/gpio-mxs-fix-potential-stale-handler-on-probe-failur.patch
+queue-6.18/usb-typec-ucsi-acpi-add-dmi-quirk-for-dell-xps-platforms.patch
+queue-6.18/scsi-target-core-compare-all-six-isid-bytes-when-identifying-a-nexus.patch
+queue-6.18/drm-xe-hwmon-improve-mailbox-power-limit-init-and-vi.patch
+queue-6.18/net-mlx5e-move-async-icosq-lock-into-icosq-struct.patch
+queue-6.18/bluetooth-hci_sync-set-random-address-on-the-set-s-h.patch
+queue-6.18/tracing-mark-trace_system_string-as-__maybe_unused.patch
+queue-6.18/ice-fix-uninitialized-ndlist-in-ice_lag_rebuild.patch
+queue-6.18/net-mlx5e-rx-drop-icosq-padding-nops-on-umr-allocati.patch
+queue-6.18/ipv4-keep-scanning-the-leaf-when-a-nexthop-object-is.patch
+queue-6.18/hwmon-gpd-fan-allow-forcing-the-duo-board-quirk.patch
+queue-6.18/xsk-fix-u64-descriptor-address-truncation-on-32-bit-.patch
+queue-6.18/iomap-don-t-punch-delalloc-under-a-dirty-eof-block.patch
+queue-6.18/arm64-dts-ti-k3-j722s-evm-fix-usb2.0_mux_sel-hog-pol.patch
+queue-6.18/hwmon-pmbus-core-honor-vrm_version-in-pmbus_data2reg.patch
+queue-6.18/pinctrl-mediatek-common-v2-fix-of_iomap-error-check.patch
+queue-6.18/s390-sclp-bail-out-on-invalid-gds-entry.patch
+queue-6.18/nvme-tcp-wait-for-in-flight-tls-handshake-callback.patch
+queue-6.18/accel-rocket-let-the-core-suspend-after-a-reset.patch
+queue-6.18/perf-fix-use-after-free-read-of-ctx-task-in-event_fu.patch
+queue-6.18/ice-fix-dpll-registration-on-boards-without-the-sma-.patch
+queue-6.18/bluetooth-vhci-serialize-packet-reception-with-devic.patch
+queue-6.18/test_maple_tree-test-maple_range_64-node-in-rcu-mode.patch
+queue-6.18/bpf-sockmap-fix-ring-capacity-invariant-break-in-bpf.patch
+queue-6.18/net-mlx5e-rep-fix-races-between-devcom-pair-event-an.patch
+queue-6.18/bluetooth-hci_conn-initialize-the-device-before-hash.patch
+queue-6.18/net-mlx5e-use-regular-icosq-for-triggering-napi.patch
+queue-6.18/net-spacemit-hold-rtnl-lock-in-emac_resume-and-emac_.patch
+queue-6.18/perf-record-skip-affinity-for-per-thread-mmap-buffer.patch
+queue-6.18/xfrm-serialize-offload-stats-updates-with-x-lock.patch
+queue-6.18/drm-msm-adreno-add-mmu-fault-handler-to-adreno_gpu_func.patch
+queue-6.18/rdma-bnxt_re-reset-cqe-pointer-each-poll_cq-iteratio.patch
+queue-6.18/i2c-sh_mobile-disable-runtime-pm-on-probe-failure.patch
+queue-6.18/ice-remove-redundant-cross-timestamp-ptp-command.patch
+queue-6.18/drm-meson-constrain-the-dw-hdmi-regmap-range.patch
+queue-6.18/drm-vc4-dsi-register-the-phy-clock-provider-with-dev.patch
+queue-6.18/alsa-hda-realtek-don-t-apply-the-legion-slim-7-quirk.patch
+queue-6.18/gpio-mvebu-don-t-request-the-pwm-gpio-under-a-spinlo.patch
+queue-6.18/tipc-reject-implicit-connection-using-service-range-.patch
+queue-6.18/scsi-ufs-ufs-sprd-fix-vdd-mphy-regulator-leak-on-pro.patch
+queue-6.18/mptcp-leave-an-orphan-s-data_fin-to-the-worker.patch
+queue-6.18/wifi-cfg80211-unlink-hidden-ssid-members-of-the-merg.patch
+queue-6.18/wifi-mac80211-keep-the-monitor-chanreq-empty-without.patch
+queue-6.18/tracing-probes-zero-out-faulted-dereferenced-fields.patch
+queue-6.18/wifi-iwlwifi-mvm-don-t-send-lari_config_change-to-old-fw.patch
+queue-6.18/accel-rocket-keep-scheduler-allocation-in-rocket_fil.patch
+queue-6.18/mptcp-gate-diag-sequence-counters-on-cap_net_admin.patch
+queue-6.18/nvmet-clean-up-dh-group-state-on-initialization-fail.patch
+queue-6.18/drm-xe-reject-vm_ops-access-on-bo-mappings-of-an-unplugged-device.patch
+queue-6.18/bpf-sockmap-clear-the-redirect-target-before-the-sk_.patch
+queue-6.18/tcp-pass-inet6_iif-to-__inet6_lookup_established-in-.patch
+queue-6.18/net-lan969x-fix-rx-ring-stall-on-frames-from-inactiv.patch
+queue-6.18/ice-lock-vf-config-while-changing-its-msi-x-vector-c.patch
+queue-6.18/gve-fix-checksum-state-and-gso_segs-of-hw-gro-packets.patch
+queue-6.18/pci-cache-bridge-firmware-secondary-bus-number.patch
+queue-6.18/drm-xe-sa-allow-callers-to-specify-interruptible-suballocator-waits.patch
+queue-6.18/wifi-mac80211-use-owner-vif-for-ap-vlan-station-txqs.patch
+queue-6.18/xsk-fix-use-after-free-of-xs-skb-in-xsk_build_skb-fr.patch
+queue-6.18/smb-client-validate-absolute-native-symlink-targets-.patch
+queue-6.18/tipc-check-the-monitor-record-length-before-reading-.patch
+queue-6.18/drm-i915-backlight-convert-gop-pwm-level-to-nits-for-vesa-luminance.patch
+queue-6.18/bpf-fix-verifier-model-mismatch-on-__sk_buff.remote_.patch
+queue-6.18/mm-damon-core-fix-damos_walk-hang-with-zero-watermar.patch
+queue-6.18/ice-ptp-serialize-e825-phy-timer-start-with-ptp-lock.patch
+queue-6.18/sched-deadline-clear-stale-rq-dl_server-when-core-sched-replaces-a-pick.patch
+queue-6.18/netfilter-nf_conntrack_reasm-implement-limits-on-ext.patch
+queue-6.18/perf-vendor-events-arm64-ampereonex-deprecate-bpu_fl.patch
+queue-6.18/nvdimm-namespace-nest-mapping-locks-under-the-bus-lo.patch
+queue-6.18/bpf-fix-objects-stuck-in-free_by_rcu_ttrace.patch
+queue-6.18/drm-i915-guc-use-a-delayed-wakeref-put-in-guc_engine.patch
+queue-6.18/spi-virtio-fix-dma-alignment.patch
+queue-6.18/amt-make-pre-query-report-drops-visible.patch
+queue-6.18/virtiofs-zero-the-reply-region-of-the-argument-buffe.patch
+queue-6.18/bpf-sockmap-check-the-tcp-state-in-recvmsg.patch
+queue-6.18/accel-rocket-fix-the-extra-iommu_group_get-call-in-r.patch
+queue-6.18/drm-imagination-use-appropriate-poll-function-for-no.patch
+queue-6.18/gpio-omap-do-not-unprepare-the-debounce-clock-twice-.patch
+queue-6.18/cgroup-cpuset-fix-incorrect-effective_cpus-bug-in-up.patch
+queue-6.18/drm-msm-adreno-move-adreno_gpu_func-to-catalogue.patch
+queue-6.18/scsi-target-tcmu-fix-inode-use-after-free-in-global-.patch
+queue-6.18/drm-vmwgfx-fix-null-vs-error-pointer-bug-in-vmw_prim.patch
+queue-6.18/asoc-wsa881x-move-custom-workaround-to-gpiolib-of.patch
+queue-6.18/perf-test-remove-redundant-shellcheck-source-paths.patch
+queue-6.18/net-mlx5e-initialize-ipsec-xarrays-with-xa_flags_loc.patch
+queue-6.18/net-ena-avoid-double-counting-tx-dma-mappings-on-fai.patch
+queue-6.18/tcp-don-t-bypass-gtsm-check-for-reqsk-in-tcp_v-46-_e.patch
+queue-6.18/drm-vmwgfx-never-destroy-stdu-zero-s-screen-target.patch
+queue-6.18/bluetooth-btintel-don-t-log-unsupported-debug-featur.patch
+queue-6.18/drm-i915-gem-use-simpler-versions-of-min.patch
+queue-6.18/nvme-pci-merge-duplicate-1d97-2263-entries-in-nvme_i.patch
+queue-6.18/accel-rocket-fix-up-sched-array-handling-on-open-and.patch
+queue-6.18/tcp-pass-inet_sdif-to-__inet_lookup_established-in-t.patch
+queue-6.18/perf-intel-pt-free-the-old-snapshot-reference-array-.patch
+queue-6.18/kho-don-t-fail-kho_init-when-debugfs-is-disabled.patch
+queue-6.18/fou-unclone-skb-before-changing-the-outer-header-on-.patch
+queue-6.18/bluetooth-hci_sync-disable-connection-works-before-d.patch
+queue-6.18/net-make-skb_ext_put_sp-idempotent.patch
+queue-6.18/tcp-skip-active-tfo-blackhole-detection-for-passive-.patch
+queue-6.18/tracing-order-var_set-against-the-variable-value-in-.patch
+queue-6.18/x86-cpu-hygon-work-around-xsaves-erratum-1386.patch
+queue-6.18/net-ena-set-admin-device-pointer-before-queue-alloca.patch
+queue-6.18/net-stmmac-remove-stmmac_down.patch
+queue-6.18/pinctrl-ocelot-do-not-use-the-chained-irqchip-behind.patch
+queue-6.18/spi-virtio-fix-mode-bits-propagation-from-device-to-driver.patch
+queue-6.18/rdma-irdma-do-not-allow-rereg_mr-to-revive-defunct-m.patch
+queue-6.18/watchdog-core-don-t-report-time-left-for-a-stopped-w.patch
+queue-6.18/netfs-fix-readahead-synchronisation-issues-by-loadin.patch
+queue-6.18/bnxt_en-acknowledge-the-nq-before-completing-napi.patch
+queue-6.18/bpf-sockmap-don-t-copy-0-bytes-into-a-full-cork.patch
+queue-6.18/amdkfd-enlarge-the-hashtable-of-kfd_process.patch
+queue-6.18/alsa-usx2y-account-for-every-period-a-urb-completes.patch
+queue-6.18/bluetooth-l2cap-fix-size-check-for-receive-buffer-sp.patch
+queue-6.18/asoc-cs35l56-only-write-asp1txn-registers-when-widge.patch
+queue-6.18/rdma-bnxt_re-clear-stale-rcfw-resp-pointer-when-wait.patch
+queue-6.18/perf-test-probe_vfs_getname-scope-probe-name-to-pid-.patch
+queue-6.18/rdma-nldev-reply-to-rdma_nldev_cmd_port_get-with-its.patch
+queue-6.18/tcp-don-t-bypass-gtsm-check-for-reqsk-in-tcp_v-46-_r.patch
+queue-6.18/ksmbd-fix-share_conf-uaf-in-tree_conn-disconnect.patch
+queue-6.18/spi-geni-qcom-fix-sub-byte-transfer-packing-and-length-calculation.patch
+queue-6.18/asoc-fsl_asrc-fix-lock-leak-in-request_pair-on-repea.patch
+queue-6.18/eventpoll-pin-files-while-checking-reverse-paths.patch
+queue-6.18/drm-msm-a6xx-reset-preemption-records-across-suspend.patch
+queue-6.18/tracing-probes-fix-race-between-probe-execution-and-.patch
+queue-6.18/perf-add-a-event_guest-flag.patch
+queue-6.18/rds-free-zerocopy-cookies-when-the-socket-is-destroy.patch
+queue-6.18/bpf-sockmap-clear-the-resume-state-of-a-stopped-psoc.patch
+queue-6.18/bluetooth-6lowpan-always-consume-the-skb-in-chan_rec.patch
+queue-6.18/erofs-keep-the-current-mount-options-on-remount.patch
+queue-6.18/ipv6-rpl-fix-skb-csum-updates-in-ipv6_rpl_srh_rcv.patch
+queue-6.18/ipvs-do-not-create-conns-from-packets-with-port-0.patch
+queue-6.18/bluetooth-smp-fail-if-local-and-remote-public-key-x-.patch
+queue-6.18/tcp-clamp-rtt-samples-in-tcp_rtt_estimator.patch
+queue-6.18/ib-usnic-fix-wild-pointer-dereference-in-usnic_ib_qp.patch
+queue-6.18/xor-arm-arm64-move-neon-xor_gen-dispatch-into-the-gl.patch
+queue-6.18/wifi-iwlwifi-split-bios_value_u32-to-separate-the-header.patch
+queue-6.18/ring-buffer-do-not-warn-when-trace_rb_cpu_prepare-fa.patch
+queue-6.18/netfilter-nfnetlink_queue-drain-cleanup-work-on-netn.patch
+queue-6.18/bpf-sockmap-subtract-all-dropped-bytes-from-the-retu.patch
+queue-6.18/tracing-filters-fix-match_end_only-on-dynamic-char-a.patch
+queue-6.18/af_unix-fix-scm_stat.nr_fds-leak-in-unix_dgram_disco.patch
+queue-6.18/xsk-set-network-header-on-skb-at-generic-transmit.patch
+queue-6.18/bpf-sockmap-don-t-let-an-sk_pass-verdict-cover-the-n.patch
+queue-6.18/ext4-drop-extra-ea_inode-ref-in-cached-block-reuse-path.patch
+queue-6.18/net-sparx5-fix-rx-ring-stall-on-frames-from-inactive.patch
+queue-6.18/perf-hist-fix-branch_info-index-for-sample-weight.patch
+queue-6.18/drm-msm-a6xx-fix-stale-boot-up-bw-vote.patch
+queue-6.18/drm-stm-select-regmap_mmio.patch
+queue-6.18/netfilter-conntrack-limit-master-chain-depth.patch
+queue-6.18/accel-rocket-take-the-completion-register-writes-und.patch
+queue-6.18/net-make-skb_ext_put_mctp-idempotent.patch
+queue-6.18/ublk-validate-all-parameters-for-zoned-devices.patch
+queue-6.18/gpio-wm831x-fix-firmware-node-reference-count-underflow.patch
+queue-6.18/iomap-don-t-update-i_size-of-block-devices-on-buffer.patch
+queue-6.18/bluetooth-l2cap-clear-the-sdu-before-the-receive-cal.patch
+queue-6.18/tracing-hwlat-do-the-latency-calculations-in-nanosec.patch
+queue-6.18/perf-robustify-perf_ctx_-dis-en-able-vs-event_flags.patch
+queue-6.18/bpf-sockmap-keep-the-rest-of-the-cork-after-a-redire.patch
+queue-6.18/nvme-pci-shut-down-the-controller-if-disabling-the-h.patch
+queue-6.18/gpio-mvebu-use-a-raw-locked-regmap-on-armada-7k-8k-t.patch
+queue-6.18/tee-shm-sync-dma-memory-for-the-device-before-it-is-lent.patch
+queue-6.18/mm-execmem-make-sure-rox-cache-always-contains-multi.patch
+queue-6.18/bpf-sockmap-check-the-target-of-an-egress-redirect-b.patch
+queue-6.18/arm-dts-samsung-exynos4210-trats-fix-bcm4330-bluetooth-gpios.patch
+queue-6.18/dma-buf-dma-fence-prevent-misordering-for-error-checks.patch
+queue-6.18/bpf-fix-overflow-of-jump-offset-in-constant-blinding.patch
+queue-6.18/spi-virtio-drop-unused-field-from-private-data.patch
+queue-6.18/drm-vmwgfx-check-whether-crtc-is-active-when-updatin.patch
+queue-6.18/asoc-fsl_easrc-fix-lock-leak-in-release_context.patch
+queue-6.18/tracing-free-all-event-filters-after-rcu-synchroniza.patch
+queue-6.18/wifi-mac80211-remove-real-monitors-from-the-driver-o.patch
+queue-6.18/s390-sclp_ocf-fix-calculation-gds-values-length.patch
+queue-6.18/wifi-mac80211-return-neg_ttlm_res_reject-when-sdata-.patch
+queue-6.18/slimbus-messaging-hold-lock-until-transaction-is-com.patch
+queue-6.18/ipv6-rpl-unclone-the-skb-before-modifying-the-packet.patch
+queue-6.18/netfilter-nf_conntrack_reasm-do-not-set-transport-he.patch
+queue-6.18/gpio-tps65910-fix-firmware-node-reference-count-underflow.patch
+queue-6.18/perf-test-add-test-that-command-line-period-override.patch
+queue-6.18/bluetooth-hci_mrvl-leave-the-serdev-port-lifetime-to.patch
+queue-6.18/s390-kdump-write-protect-the-crash-kernel-memory-by-.patch
+queue-6.18/mm-execmem-handle-potential-allocation-errors-in-the.patch
+queue-6.18/sched_ext-don-t-route-tasks-to-scx-before-__scx_enabled-is-fully-patched.patch
+queue-6.18/bpf-factor-out-__do_call_rcu_ttrace.patch
+queue-6.18/net-wwan-iosm-return-the-callback-result-of-synchron.patch
+queue-6.18/bluetooth-hci_event-find-the-owner-of-a-terminated-a.patch
+queue-6.18/psp-don-t-encapsulate-ipv6-packets-with-extension-headers.patch
+queue-6.18/btrfs-don-t-stash-io_uring-encoded-data-across-eagai.patch
+queue-6.18/ipv6-annotate-data-races-around-sysctl.ip6_rt_gc_int.patch
+queue-6.18/bluetooth-hci_serdev-serialize-flush-with-transmit-work.patch
+queue-6.18/drm-i915-alpm-fix-tcds-multiplier-in-aux-less-wake-t.patch
+queue-6.18/wifi-iwlwifi-acpi-cache-the-dsm-functions.patch
+queue-6.18/tcp-clamp-the-samples-in-tcp_rcv_rtt_update.patch
+queue-6.18/maple_tree-test-emptying-tree-while-rcu-reading.patch
+queue-6.18/cgroup-freezer-test-the-freeze-trap-bit-under-sigloc.patch
+queue-6.18/ext4-return-an-error-when-a-journal-block-is-not-mapped.patch
+queue-6.18/x86-rust-avoid-duplication-of-retpoline_rustflags-in-recursive-kbuild.patch
+queue-6.18/drm-mediatek-validate-gamma_lut-size.patch
+queue-6.18/tcp-bound-the-rto_min-of-a-route-in-tcp_rto_min.patch
+queue-6.18/sctp-use-gfp_atomic-for-asconf-primitives.patch
+queue-6.18/mfd-macsmc-add-new-__smc_key-macro.patch
+queue-6.18/udp-only-quit-inuse-scan-early-on-identical-so_reuseport-sockets.patch
+queue-6.18/wifi-iwlwifi-move-lari-helper-functions-to-the-op_mode.patch
+queue-6.18/tun-keep-the-socket-filter-on-the-device.patch
+queue-6.18/arm-dts-samsung-exynos4210-universal_c210-fix-bcm4330-bluetooth-gpios.patch
+queue-6.18/veth-wake-a-stopped-peer-txq-beyond-real_num_tx_queu.patch
+queue-6.18/drm-i915-guc-reject-unsolicited-deregister-done-g2h.patch
+queue-6.18/team-validate-the-length-of-u32-and-s32-option-data.patch
+queue-6.18/iio-light-hid-sensor-als-don-t-read-past-the-end-of-.patch
+queue-6.18/drm-msm-adreno-common-ize-pipe-definitions.patch
+queue-6.18/virtiofs-retry-request-submission-from-the-worker-on.patch
+queue-6.18/btrfs-zoned-fix-possible-race-for-reserved_active_zo.patch
+queue-6.18/batman-adv-clear-skbuff-timestamp-on-send.patch
+queue-6.18/bnxt_en-wait-for-the-pf-in-bnxt_resume.patch
+queue-6.18/cxl-region-restore-a-target-s-position-from-its-slot.patch
+queue-6.18/perf-test-add-inject-aslr-test.patch
+queue-6.18/bpf-sockmap-check-that-the-redirected-message-is-the.patch
+queue-6.18/drm-i915-pmu-use-a-delayed-wakeref-put-in-get_rc6.patch
+queue-6.18/accel-rocket-wait-for-a-running-irq-handler-before-r.patch
+queue-6.18/s390-sclp_tty-bail-out-on-invalid-gds-entry.patch
+queue-6.18/net-sparx5-lan969x-don-t-report-host-fdb-entries-to-.patch
+queue-6.18/iomap-add-iomap_dio_fsblock_aligned-flag.patch
+queue-6.18/perf-tests-script-dlfilter-add-a-dlfilter-test.patch
+queue-6.18/tcp-fix-division-by-zero-in-tcp_cong_avoid_ai.patch
+queue-6.18/bluetooth-hci_sync-remove-an-advertising-set-by-its-.patch
+queue-6.18/rdma-bnxt_re-drop-rcfw-completions-for-cookies-with-.patch
+queue-6.18/drm-amd-move-dynamic-pcie-switching-quirks-to-x86_match_-macros.patch
+queue-6.18/tools-bootconfig-preserve-arrays-starting-with-an-em.patch
+queue-6.18/rdma-mthca-fix-off-by-one-in-mthca_map_user_db.patch
+queue-6.18/revert-ata-ahci-force-32-bit-dma-for-jmicron-jmb582-.patch
+queue-6.18/tipc-fix-memory-leak-on-error-path-in-tipc_mcast_xmi.patch
+queue-6.18/wifi-mac80211-clear-the-mbssid-options-when-starting.patch
+queue-6.18/net-mlx5e-hold-sync_lock-while-resetting-vxlan-ports.patch
+queue-6.18/bluetooth-hci_sync-drop-the-command-s-sk-reference.patch
+queue-6.18/xsk-prevent-cq-desync-when-freeing-half-built-skbs-i.patch
+queue-6.18/jbd2-store-more-accurate-errno-in-superblock-when-possible.patch
+queue-6.18/tee-optee-allocate-a-bitmap-for-all-valid-notificati.patch
+queue-6.18/drm-msm-a6xx-correct-oob-usage.patch
+queue-6.18/ice-skip-the-sw-pin-description-on-boards-with-gener.patch
+queue-6.18/bpf-lsm-mark-backing_file_alloc-free-lsm-hooks-as-un.patch
+queue-6.18/ip6_gre-clear-the-optional-gre-fields-in-ip6gre_head.patch
+queue-6.18/bluetooth-hci_serdev-stop-write_work-before-closing-the-port.patch
+queue-6.18/nvmet-reject-invalid-write-protect-feature-values.patch
+queue-6.18/drm-msm-adreno-move-gbif_halt-to-adreno_gpu_func.patch
+queue-6.18/media-videobuf2-fix-dma_buf-reference-leak-on-__prep.patch
+queue-6.18/gpio-mvebu-restore-suspend-time-irq-masks-under-gc-l.patch
+queue-6.18/btrfs-fix-zeroing-tail-of-copied-inline-extent-when-.patch
+queue-6.18/net-mlx5-ifc-enlarge-active_port-field-to-support-8-.patch
+queue-6.18/wifi-mac80211-handle-ap_vlan-in-station-link-changes.patch
+queue-6.18/net-pse-pd-tps23881-fix-foldback-register-access-wid.patch
+queue-6.18/perf-test-add-shell-test-to-validate-junit-xml-repor.patch
+queue-6.18/net-spacemit-fix-tx-timeout-work-deadlocking-on-itse.patch
+queue-6.18/ipv6-fix-potential-uaf-caused-by-ip6_forward_proxy_c.patch
+queue-6.18/spi-spi-zynqmp-gqspi-initialize-padding-in-partial-t.patch
+queue-6.18/drm-amdkfd-fix-use-after-free-in-create_process-error-path.patch
+queue-6.18/riscv-mm-define-page_kernel_ro.patch
+queue-6.18/net-mlx5-enter-error-state-on-surprise-removal.patch
+queue-6.18/bluetooth-hci_conn-terminate-a-pa-sync-while-other-p.patch
+queue-6.18/kvm-x86-mmu-reload-mmu-on-every-page-pre-fault-attem.patch
+queue-6.18/fs-validate-atomic-writes-after-o_append-and-limits.patch
+queue-6.18/bluetooth-hci_serdev-fix-use-after-free-in-hci_uart_.patch
+queue-6.18/net-via-rhine-stop-the-nic-on-platform-device-shutdo.patch
+queue-6.18/ext4-track-zeroed-out-blocks-of-unwritten-extents-for-fast-commit.patch
+queue-6.18/ext4-free-fast-commit-replay-state-on-failed-mounts.patch
+queue-6.18/s390-pci-fix-cyclic-dead-lock-in-zpci_zdev_put-and-z.patch
+queue-6.18/net-dcb-flush-rewrite-table-on-device-unregister.patch
+queue-6.18/bluetooth-hci_conn-free-the-unset-handle-when-adding.patch
+queue-6.18/perf-test-add-python-jit-dump-test.patch
+queue-6.18/tracepoint-defer-static-call-switching-for-faultable.patch
+queue-6.18/rust_binder-clamp-write_read-buffer-sizes-to-usize-m.patch
+queue-6.18/drm-v3d-fix-double-free-of-query-arrays-on-parse-failure.patch
+queue-6.18/amdkfd-mark-the-first-kfd_process-as-the-primary-one.patch
+queue-6.18/media-videobuf2-attach-deduplicated-dma-buf-using-ma.patch
+queue-6.18/btrfs-zoned-finish-the-zones-of-a-relocated-block-gr.patch
+queue-6.18/wifi-mac80211-only-operate-on-tdls-peers-in-the-tdls.patch
+queue-6.18/tcp-fix-reqsk-abort-condition-on-icmp-errors.patch
+queue-6.18/hwmon-pmbus-ltc4286-support-building-the-sensor-as-a.patch
+queue-6.18/ip6_gre-return-the-full-header-length-from-ip6gre_he.patch
+queue-6.18/tcp-don-t-use-inner-ip-ttl-for-ip_minttl-in-tcp_v4_e.patch
+queue-6.18/drm-i915-pxp-access-the-component-data-under-lock-wh-31591.patch
+queue-6.18/rust_binder-align-scatter-gather-buffers-to-u64.patch
+queue-6.18/tracing-keep-copying-markers-when-one-instance-is-st.patch
+queue-6.18/accel-rocket-publish-read-fences-for-input-buffers.patch
+queue-6.18/tun-disallow-setting-arphrd_mctp-link-type-via-tunse.patch
+queue-6.18/bpf-reject-non-negative-offsets-in-stack_slot_obj_ge.patch
+queue-6.18/gve-pull-network-headers-into-skb-linear-part.patch
+queue-6.18/pci-add-dword-defines-for-bus-number-secondary-laten.patch
+queue-6.18/drm-vc4-dsi-set-the-transfer-result-before-completin.patch
+queue-6.18/gpio-arizona-fix-firmware-node-reference-count-underflow.patch
+queue-6.18/iio-common-cros_ec_sensors-use-sensor_scale-union-me.patch
+queue-6.18/drm-xe-vm-restore-userptr-invalidations-on-vma-op-unwind.patch
+queue-6.18/wifi-mac80211-release-monitor-channels-on-suspend.patch
+queue-6.18/s390-mm-complete-ptep_get-conversion.patch
+queue-6.18/rust_binder-use-u64-for-node-and-handle-reference-co.patch
+queue-6.18/tcp-check-ip_sk_accept_pmtu-in-tcp_v4_err.patch
+queue-6.18/net-stmmac-xgmac-fix-disabling-flexible-pps-output.patch
+queue-6.18/bluetooth-l2cap-validate-mps-and-mtu-in-ecred-connec.patch
+queue-6.18/zonefs-check-multiplication-overflow-in-zonefs_fname.patch

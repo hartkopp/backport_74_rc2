@@ -1,0 +1,274 @@
+X-Envelope-From: <gregkh@linuxfoundation.org>
+X-Envelope-To: <socketcan@hartkopp.net>
+X-Delivery-Time: 1797341365
+X-UID: 1292381
+Return-Path: <gregkh@linuxfoundation.org>
+ARC-Seal: i=1; a=rsa-sha256; t=1797341365; cv=none;
+    d=strato.com; s=strato-dkim-0002;
+    b=o5VJwdY/LQ+EvZ3yi4mTF3feuFG3LWkpj4fvhLIEcfPVdGMQ7MlnciKOXqGAj987Dd
+    V7cZMnr/uMtJXyI5qCrziDeeprTKh7dsizuiCN5ph/2AyOK0GLc5ip/DlPm36Z3W+2jU
+    QEyh9IE3j0LMRVDG8AMMmi/AWjai9dFLaFSyqcWsMZupJP+Hw8nTnu/FmnAKE08JzHuu
+    dGD7+A+H1NbMg59JoWIIvbU5u/Xr7UlJqkNVQxEHP8UfYyJu8r6YWXyOomKXqSwLRrJu
+    dyXBFZ5DEKRGXCcpAUAqtglLNzGIadY0aDldTnilBptqn2r4O8YpZGeQQZ5Hh5aLyICy
+    jGfw==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; t=1797341365;
+    s=strato-dkim-0002; d=strato.com;
+    h=Message-ID:Date:From:Cc:To:Subject:Cc:Date:From:Subject:Sender;
+    bh=Jnwr8d53TbOVUvTXV+nw2FWhmqVqvWo0nBYhOmlFFNs=;
+    b=Fi/kCaWfNh+RuKSFK07898xp1dQYgk6vJZ/STDV3eGegqOBQv3kI3M+tN5yDZSh+Kw
+    VZlCPsM6KfOeX8SI0nvBxD3fR7gNt/wMGTcVIu8/BYDmeg10sYu+pZbTT0M2ItVX/x0S
+    /nya0/PhuEyjZZjGzO3ZBbIqzCWhwWzcHalNu13qCg2F7FpbrO6VA7OVXz9vLAM//2jd
+    1iDTJVmjmaMpvUrh2/Ea3jMGAp1dnO9QzzF0RfqYHLm1ySf3DBkQhNrlX+bHlZxqT/DX
+    EPDfW5nTqyj/iZlixEH8nL6Emn1CcIy7HNkTHNR4jZ8+eePNWJUg1mrbl8sOvQ2/5QY9
+    9h1w==
+ARC-Authentication-Results: i=1; strato.com;
+    dmarc=pass (p=QUARANTINE sp=NONE) header.from="linuxfoundation.org";
+    arc=none smtp.remote-ip=2600:3c0a:e001:78e:0:1991:8:25;
+    dkim=pass header.d="linuxfoundation.org" header.s="korg" header.a="rsa-sha256";
+    dkim-adsp=pass;
+    spf=none smtp.mailfrom="gregkh@linuxfoundation.org"
+Authentication-Results: strato.com;
+    dmarc=pass (p=QUARANTINE sp=NONE) header.from="linuxfoundation.org";
+    arc=none smtp.remote-ip=2600:3c0a:e001:78e:0:1991:8:25;
+    dkim=pass header.d="linuxfoundation.org" header.s="korg" header.a="rsa-sha256";
+    dkim-adsp=pass;
+    spf=none smtp.mailfrom="gregkh@linuxfoundation.org"
+X-RZG-Expurgate: clean/normal
+X-RZG-Expurgate-ID: 149500::1797341365-BACF6CF9-19CA3576/0/0
+X-GEM-Spam-Flag: NO
+X-RZG-CLASS-ID: mi00
+Received-SPF: none
+    client-ip=2600:3c0a:e001:78e:0:1991:8:25;
+    helo="sea.source.kernel.org";
+    envelope-from="gregkh@linuxfoundation.org";
+    receiver=smtpin.rzone.de;
+    identity=mailfrom;
+Received: from sea.source.kernel.org ([IPv6:2600:3c0a:e001:78e:0:1991:8:25])
+    by smtpin.rzone.de (RZmta 55.6.3 OK)
+    with ESMTPS id Cb1fcd2BFDTO2d4
+    (using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256 bits))
+    (Client did not present a certificate)
+    for <socketcan@hartkopp.net>;
+    Tue, 15 Dec 2026 14:29:24 +0100 (CET)
+Received: from smtp.kernel.org (quasi.space.kernel.org [100.103.45.18])
+	by sea.source.kernel.org (Postfix) with ESMTP id 58FC843A99;
+	Tue, 15 Dec 2026 13:29:23 +0000 (UTC)
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id B4E8C1F00936;
+	Tue, 15 Dec 2026 13:29:22 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=linuxfoundation.org;
+	s=korg; t=1797341363;
+	bh=Jnwr8d53TbOVUvTXV+nw2FWhmqVqvWo0nBYhOmlFFNs=;
+	h=Subject:To:Cc:From:Date;
+	b=r+XKZblUTGiercTzW7crQHNDwBhR0ymTrCoABqidieH1LFhJBP0LkJWpgx2PGZcO+
+	 LGNApOePxjUzupt6X1AgHPJFsY0nk2+HEll7aKofcLJ3awg4nMcSPkdVXxpVLPDOBC
+	 xc6aHM1v3hm3siZM59B62/xmfgKDWrrVKJ2kytts=
+Subject: Patch "can: isotp: use a private mutex instead of lock_sock()" has been added to the 7.3-stable tree
+To: gregkh@linuxfoundation.org,mkl@pengutronix.de,socketcan@hartkopp.net
+Cc: <stable-commits@vger.kernel.org>
+From: <gregkh@linuxfoundation.org>
+Date: Tue, 15 Dec 2026 14:23:35 +0100
+Message-ID: <2026121535-essential-confetti-9c62@gregkh>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=ANSI_X3.4-1968
+Content-Transfer-Encoding: 8bit
+X-stable: commit
+X-Patchwork-Hint: ignore
+
+
+This is a note to let you know that I've just added the patch titled
+
+    can: isotp: use a private mutex instead of lock_sock()
+
+to the 7.3-stable tree which can be found at:
+    http://www.kernel.org/git/?p=linux/kernel/git/stable/stable-queue.git;a=summary
+
+The filename of the patch is:
+     can-isotp-use-a-private-mutex-instead-of-lock_sock.patch
+and it can be found in the queue-7.3 subdirectory.
+
+If you, or anyone else, feels it should not be added to the stable tree,
+please let <stable@vger.kernel.org> know about it.
+
+
+From c781fc329528ca26db2c4005d1e6efb92aa256e6 Mon Sep 17 00:00:00 2001
+From: Oliver Hartkopp <socketcan@hartkopp.net>
+Date: Fri, 20 Nov 2026 12:28:58 +0100
+Subject: can: isotp: use a private mutex instead of lock_sock()
+
+From: Oliver Hartkopp <socketcan@hartkopp.net>
+
+commit c781fc329528ca26db2c4005d1e6efb92aa256e6 upstream.
+
+isotp_notify() takes lock_sock() of a socket that is bound to a
+vanishing CAN device while holding RTNL. Any path that holds the socket
+lock while accessing user space can therefore block RTNL. Since
+commit 43c973a0887d ("can: raw, isotp: copy socket options outside of
+lock_sock()") the CAN_ISOTP specific socket options copy their values
+outside of the socket lock, but the generic SOL_SOCKET options in
+sk_setsockopt() and sk_getsockopt() still access user space under
+sockopt_lock_sock(), e.g. for SO_ATTACH_FILTER, SO_LINGER or SO_TXTIME.
+
+CAN_ISOTP only uses lock_sock() to serialize the binding and the
+CAN_ISOTP socket options. It does not use the socket backlog, as the
+received PDUs are queued directly to the socket.
+
+Replace lock_sock() with the mutex conf_lock in struct isotp_sock. The
+generic socket options do not take this mutex, so they can not block
+isotp_notify() anymore. No user space access happens while the mutex is
+held. The memory allocations for the CAN receivers in isotp_bind() are
+still done under the mutex, as they have been under lock_sock() before.
+isotp_release() drops the mutex before synchronize_rcu() and the
+hrtimer cancellation, as the socket has already left the notifier list
+at this point.
+
+Following a Sashiko feedback for raw.c it would make sense to copy the
+content in isotp_getsockopt() under the new conf_lock mutex too.
+This change will be addressed in a follow-up patch as it goes beyond a
+simple lock replacement intended for stable.
+
+Fixes: e057dd3fc20f ("can: add ISO 15765-2:2016 transport protocol")
+Cc: stable@vger.kernel.org # depends on "can: raw, isotp: copy socket options outside of lock_sock()"
+Tested-by: Oliver Hartkopp <socketcan@hartkopp.net>
+Signed-off-by: Oliver Hartkopp <socketcan@hartkopp.net>
+Link: https://patch.msgid.link/20261120-can-bcmlock-memcg-v7-4-f6b84f5257b1@hartkopp.net
+Signed-off-by: Marc Kleine-Budde <mkl@pengutronix.de>
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+---
+ net/can/isotp.c |   28 ++++++++++++++++------------
+ 1 file changed, 16 insertions(+), 12 deletions(-)
+
+--- a/net/can/isotp.c
++++ b/net/can/isotp.c
+@@ -182,6 +182,7 @@ struct isotp_sock {
+ 	struct list_head notifier;
+ 	wait_queue_head_t wait;
+ 	spinlock_t rx_lock; /* protect single thread state machine */
++	struct mutex conf_lock; /* protects bind and setsockopt */
+ };
+ 
+ static LIST_HEAD(isotp_notifier_list);
+@@ -1497,7 +1498,7 @@ static int isotp_release(struct socket *
+ 	list_del(&so->notifier);
+ 	spin_unlock(&isotp_notifier_lock);
+ 
+-	lock_sock(sk);
++	mutex_lock(&so->conf_lock);
+ 
+ 	/* remove current filters & unregister
+ 	 * the tracked reference so->dev keeps the device's receive lists
+@@ -1519,6 +1520,8 @@ static int isotp_release(struct socket *
+ 	WRITE_ONCE(so->bound, 0);
+ 	so->dev = NULL;
+ 
++	mutex_unlock(&so->conf_lock);
++
+ 	/* Always wait for a grace period before touching the timers below.
+ 	 * A concurrent NETDEV_UNREGISTER may have already unregistered our
+ 	 * filters and cleared so->bound in isotp_notify() without waiting
+@@ -1535,7 +1538,6 @@ static int isotp_release(struct socket *
+ 	sock_orphan(sk);
+ 	sock->sk = NULL;
+ 
+-	release_sock(sk);
+ 	sock_prot_inuse_add(net, sk->sk_prot, -1);
+ 	sock_put(sk);
+ 
+@@ -1585,8 +1587,8 @@ static int isotp_bind(struct socket *soc
+ 	if (!addr->can_ifindex)
+ 		return -ENODEV;
+ 
+-	/* lock_sock() serializes the binding with isotp_notify() */
+-	lock_sock(sk);
++	/* so->conf_lock serializes the binding with isotp_notify() */
++	mutex_lock(&so->conf_lock);
+ 
+ 	if (so->bound) {
+ 		err = -EINVAL;
+@@ -1596,7 +1598,7 @@ static int isotp_bind(struct socket *soc
+ 	/* A transmission or reception that outlived a previous binding
+ 	 * (unbound by NETDEV_UNREGISTER) may still be draining; the FC/echo
+ 	 * and RX watchdog timers bound how long this takes. Checked together
+-	 * with so->bound in the same lock_sock() section above, so there is
++	 * with so->bound in the same so->conf_lock section above, so there is
+ 	 * no window in which a concurrent isotp_notify() could be missed.
+ 	 */
+ 	if (READ_ONCE(so->tx.state) != ISOTP_IDLE ||
+@@ -1686,7 +1688,7 @@ out:
+ 			sk_error_report(sk);
+ 	}
+ 
+-	release_sock(sk);
++	mutex_unlock(&so->conf_lock);
+ 
+ 	return err;
+ }
+@@ -1790,6 +1792,7 @@ static int isotp_setsockopt(struct socke
+ 
+ {
+ 	struct sock *sk = sock->sk;
++	struct isotp_sock *so = isotp_sk(sk);
+ 	union {
+ 		struct can_isotp_options opt;
+ 		struct can_isotp_fc_options rxfc;
+@@ -1802,7 +1805,7 @@ static int isotp_setsockopt(struct socke
+ 	if (level != SOL_CAN_ISOTP)
+ 		return -EINVAL;
+ 
+-	/* copy the option values from user space before lock_sock() */
++	/* copy the option values from user space before taking so->conf_lock */
+ 	switch (optname) {
+ 	case CAN_ISOTP_OPTS:
+ 		size = sizeof(val.opt);
+@@ -1831,9 +1834,9 @@ static int isotp_setsockopt(struct socke
+ 	if (copy_from_sockptr(&val, optval, size))
+ 		return -EFAULT;
+ 
+-	lock_sock(sk);
++	mutex_lock(&so->conf_lock);
+ 	ret = isotp_setsockopt_locked(sock, optname, &val);
+-	release_sock(sk);
++	mutex_unlock(&so->conf_lock);
+ 	return ret;
+ }
+ 
+@@ -1906,9 +1909,9 @@ static void isotp_notify(struct isotp_so
+ 
+ 	switch (msg) {
+ 	case NETDEV_UNREGISTER:
+-		lock_sock(sk);
++		mutex_lock(&so->conf_lock);
+ 		if (so->dev != dev) {
+-			release_sock(sk);
++			mutex_unlock(&so->conf_lock);
+ 			break;
+ 		}
+ 
+@@ -1932,7 +1935,7 @@ static void isotp_notify(struct isotp_so
+ 		sk->sk_err = ENODEV;
+ 		if (!sock_flag(sk, SOCK_DEAD))
+ 			sk_error_report(sk);
+-		release_sock(sk);
++		mutex_unlock(&so->conf_lock);
+ 		break;
+ 
+ 	case NETDEV_DOWN:
+@@ -1991,6 +1994,7 @@ static int isotp_init(struct sock *sk)
+ 	so->ifindex = 0;
+ 	so->bound = 0;
+ 	so->dev = NULL;
++	mutex_init(&so->conf_lock);
+ 
+ 	so->opt.flags = CAN_ISOTP_DEFAULT_FLAGS;
+ 	so->opt.ext_address = CAN_ISOTP_DEFAULT_EXT_ADDRESS;
+
+
+Patches currently in stable-queue which might be from socketcan@hartkopp.net are
+
+queue-7.3/can-isotp-reject-socket-options-while-a-transfer-is-active.patch
+queue-7.3/can-netlink-fix-static-fd-non-iso-mode-validation.patch
+queue-7.3/can-bcm-copy-the-can-frames-outside-of-lock_sock.patch
+queue-7.3/bonding-reject-ieee-802.15.4-and-6lowpan-devices-in-.patch
+queue-7.3/can-bcm-use-a-private-mutex-instead-of-lock_sock.patch
+queue-7.3/can-isotp-use-a-private-mutex-instead-of-lock_sock.patch
+queue-7.3/can-raw-use-a-private-mutex-instead-of-lock_sock.patch
+queue-7.3/can-isotp-always-start-the-rx-timeout-in-isotp_wait_data-state.patch
