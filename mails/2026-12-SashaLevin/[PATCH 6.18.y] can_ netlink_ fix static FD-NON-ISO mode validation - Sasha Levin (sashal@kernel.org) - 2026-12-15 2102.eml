@@ -1,0 +1,184 @@
+X-Envelope-From: <sashal@kernel.org>
+X-Envelope-To: <socketcan@hartkopp.net>
+X-Delivery-Time: 1797364928
+X-UID: 1292703
+Return-Path: <sashal@kernel.org>
+ARC-Seal: i=1; a=rsa-sha256; t=1797364928; cv=none;
+    d=strato.com; s=strato-dkim-0002;
+    b=QaB7Fhzyvin3RL0uhKBc3JvOM6TU9YP8S21ESA7yLEy5AVWQsHZ7aHtY8yMFRY10th
+    8uuJKZaHEs3N9ju5H40i8RRQbmThSROcXOqkr9JLCZ3SP1xOj8SqTZiTmJsxYol3Lx5Y
+    MRKagXnfmfD9hWEO5yFluhVeFxOTqDkfpdBB6D3ALee8MBhJwVBm971VTaiOpOIgDVmN
+    Aw+UEgl3hbKw6nI3SKB/0R3tWOewARuADIyqd9knyJcN2dlr968N9Z4RFwPYANcX7J3C
+    TclefFBUqcHUD7jv/qWkACSqwO65ZdJpNKZt9z0M6z0rmU+H4ATJFDbKDm0loVRz/0+r
+    vXzw==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; t=1797364928;
+    s=strato-dkim-0002; d=strato.com;
+    h=References:In-Reply-To:Message-ID:Date:Subject:Cc:To:From:Cc:Date:
+    From:Subject:Sender;
+    bh=gLRW5bWXKvMhLFl9ezn7gcdNp3j6XsCY9Hspy3rDlmc=;
+    b=n4hp01nFxep8xh2pD0JubV12kHuX70RZJp4WFA2Hqr15b22s2WiIZMNjcXntDdFwX4
+    GM8Db+6AIcbpU+qfwVcU9+VYdK7iYi2omF5CRle5Gc4+nWafUM0JFwgHgM7VnCTW30aV
+    NL88f8fWCaIUyO8zwIHqecfqWbl5+BFyQB69reFPnHWEjt+a6/9yL4CjwAHSL4ynM0/Z
+    U6h3sp4YVcQsyarLm4wU3+lVTClZtBB+0ezloyxEZxwb9KQeLaij1Uad5xcB2bWzaVG5
+    B+ZSP0SbR52x//4igxvcg2RYAhSsPaZe6+1Pl/dVkwUtxRhcQj8JrYoYXk1qnZvNUyl9
+    IYNA==
+ARC-Authentication-Results: i=1; strato.com;
+    dmarc=pass (p=QUARANTINE sp=NONE) header.from="kernel.org";
+    arc=none smtp.remote-ip=2600:3c0a:e001:78e:0:1991:8:25;
+    dkim=pass header.d="kernel.org" header.s="k20260515" header.a="rsa-sha256";
+    dkim-adsp=pass;
+    spf=pass smtp.mailfrom="sashal@kernel.org"
+Authentication-Results: strato.com;
+    dmarc=pass (p=QUARANTINE sp=NONE) header.from="kernel.org";
+    arc=none smtp.remote-ip=2600:3c0a:e001:78e:0:1991:8:25;
+    dkim=pass header.d="kernel.org" header.s="k20260515" header.a="rsa-sha256";
+    dkim-adsp=pass;
+    spf=pass smtp.mailfrom="sashal@kernel.org"
+X-RZG-Expurgate: clean/normal
+X-RZG-Expurgate-ID: 149500::1797364928-73C60CE1-71270E7F/0/0
+X-GEM-Spam-Flag: NO
+X-RZG-CLASS-ID: mi00
+Received-SPF: pass
+    (strato.com: domain kernel.org designates 2600:3c0a:e001:78e:0:1991:8:25 as permitted sender)
+    mechanism=ip6;
+    client-ip=2600:3c0a:e001:78e:0:1991:8:25;
+    helo="sea.source.kernel.org";
+    envelope-from="sashal@kernel.org";
+    receiver=smtpin.rzone.de;
+    identity=mailfrom;
+Received: from sea.source.kernel.org ([IPv6:2600:3c0a:e001:78e:0:1991:8:25])
+    by smtpin.rzone.de (RZmta 55.6.3 OK)
+    with ESMTPS id mfab202BFK28Rac
+    (using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256 bits))
+    (Client did not present a certificate)
+    for <socketcan@hartkopp.net>;
+    Tue, 15 Dec 2026 21:02:08 +0100 (CET)
+Received: from smtp.kernel.org (quasi.space.kernel.org [100.103.45.18])
+	by sea.source.kernel.org (Postfix) with ESMTP id EBBEA405A8;
+	Tue, 15 Dec 2026 20:02:06 +0000 (UTC)
+Received: by smtp.kernel.org (Postfix) with ESMTPSA id 396821F00936;
+	Tue, 15 Dec 2026 20:02:06 +0000 (UTC)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kernel.org;
+	s=k20260515; t=1797364926;
+	bh=gLRW5bWXKvMhLFl9ezn7gcdNp3j6XsCY9Hspy3rDlmc=;
+	h=From:To:Cc:Subject:Date:In-Reply-To:References;
+	b=At8u3cVtCm4ysLv9X4hBov+Bj0K11dx4feG6gw7XJ8SbeByr4cPWbLYDEm9P1lsCq
+	 mQXsHAIfyb47TXNMjCpCX95MAWFTLH9Zoy6b9ASiVOlHE/X2c5hGcpfQhbljlXBJEe
+	 1oxH+w5SWxi3jdMvfsqWyK4FAg5V9kyDIR8AEien9MlfHiymS8lk7J/AmGYPagXIgR
+	 Wg/w4Pn9aFE0u7cZOoAy5ZuNJLZG5GsiEQ8bBe7JyWZ6ux2TDBxaOcsx9X4tFF3eT0
+	 9v/KCDr3xUlHRkkjoinf20+fXjp+l/8UUcY6xPkWjnM7ILIXKFm2ZyUbLIQqrYuxLg
+	 HCr9E/gQbetBg==
+From: Sasha Levin <sashal@kernel.org>
+To: stable@vger.kernel.org
+Cc: Zhu Ling <zhuling0805@qq.com>,
+	Oliver Hartkopp <socketcan@hartkopp.net>,
+	Marc Kleine-Budde <mkl@pengutronix.de>,
+	Sasha Levin <sashal@kernel.org>
+Subject: [PATCH 6.18.y] can: netlink: fix static FD-NON-ISO mode validation
+Date: Tue, 15 Dec 2026 15:02:05 -0500
+Message-ID: <20261215200137.1680453-1-sashal@kernel.org>
+X-Mailer: git-send-email 2.53.0
+In-Reply-To: <2026121522-chunk-flavored-2037@gregkh>
+References: <2026121522-chunk-flavored-2037@gregkh>
+MIME-Version: 1.0
+Content-Transfer-Encoding: 8bit
+
+From: Zhu Ling <zhuling0805@qq.com>
+
+[ Upstream commit 36da93199869c9a04091f2000efa24d5fa18aff8 ]
+
+Controllers with a static CAN_CTRLMODE_FD_NON_ISO mode (M_CAN v3.0.x and
+v3.1.x, PEAK pcan_usb_fd with firmware < 2.x) do not require the
+'fd-non-iso' option to be provided when CAN FD is not switched on by the
+IFLA_CAN_CTRLMODE request.
+
+Since commit 6742ca18cb41 ("can: netlink: add userland error messages")
+ctrlstatic_missing is calculated before this exception is applied to
+ctrlstatic, which is not evaluated afterwards. As a result every
+IFLA_CAN_CTRLMODE request on such controllers that does not contain
+'fd-non-iso on' is rejected with -EOPNOTSUPP and "missing required
+FD-NON-ISO static control mode", e.g. 'fd off', 'loopback on' or
+'one-shot on', regardless of the current CAN FD state.
+
+Apply the exception to ctrlstatic_missing instead.
+
+The exception must only relax the requirement to *provide* the static
+FD-NON-ISO mode. It must not allow to *switch off* a static mode: before
+the above mentioned commit a request like 'fd-non-iso off' passed the
+check and removed the static CAN_CTRLMODE_FD_NON_ISO bit from
+priv->ctrlmode. As can_get_static_ctrlmode() derives the static modes
+from priv->ctrlmode, this information was lost permanently. Therefore
+reject any request that explicitly switches off a static control mode
+with a dedicated error message. With this check in place a static mode
+can never be cleared by the 'priv->ctrlmode &= ~cm->mask' operation as
+every static bit in cm->mask is also set in maskedflags.
+
+The request is rejected independent of the resulting CAN FD state, as
+accepting it while CAN FD is switched off would remove the static mode
+from priv->ctrlmode as well.
+
+Older kernels without the above mentioned commit do not need this fix.
+They can lose the static FD-NON-ISO mode by an explicit 'fd-non-iso off'
+too, but this only changes the reported control mode while the hardware
+keeps using non-ISO CAN FD.
+
+[Hartkopp: reject switching off static control modes instead of restoring
+ them, extend the commit message (Sashiko review)]
+
+Fixes: 6742ca18cb41 ("can: netlink: add userland error messages")
+Cc: stable@vger.kernel.org
+Signed-off-by: Zhu Ling <zhuling0805@qq.com>
+Link: https://lore.kernel.org/all/tencent_3A964832542399A780E646D6A6246335C409@qq.com/
+Link: https://netdev-ai.bots.linux.dev/sashiko/#/patchset/20261115095746.709371-1-mkl%40pengutronix.de
+Signed-off-by: Oliver Hartkopp <socketcan@hartkopp.net>
+Link: https://patch.msgid.link/20261120-can-bcmlock-memcg-v7-8-f6b84f5257b1@hartkopp.net
+Signed-off-by: Marc Kleine-Budde <mkl@pengutronix.de>
+[ sashal: Declared and initialized deactivated because the CAN XL changes that introduced it are absent. ]
+Signed-off-by: Sasha Levin <sashal@kernel.org>
+---
+ drivers/net/can/dev/netlink.c | 13 +++++++++++--
+ 1 file changed, 11 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/net/can/dev/netlink.c b/drivers/net/can/dev/netlink.c
+index e3ae700496d22..27158947a8e63 100644
+--- a/drivers/net/can/dev/netlink.c
++++ b/drivers/net/can/dev/netlink.c
+@@ -208,7 +208,7 @@ static int can_ctrlmode_changelink(struct net_device *dev,
+ {
+ 	struct can_priv *priv = netdev_priv(dev);
+ 	struct can_ctrlmode *cm;
+-	u32 ctrlstatic, maskedflags, notsupp, ctrlstatic_missing;
++	u32 ctrlstatic, maskedflags, deactivated, notsupp, ctrlstatic_missing;
+ 
+ 	if (!data[IFLA_CAN_CTRLMODE])
+ 		return 0;
+@@ -220,6 +220,7 @@ static int can_ctrlmode_changelink(struct net_device *dev,
+ 	cm = nla_data(data[IFLA_CAN_CTRLMODE]);
+ 	ctrlstatic = can_get_static_ctrlmode(priv);
+ 	maskedflags = cm->flags & cm->mask;
++	deactivated = ~cm->flags & cm->mask;
+ 	notsupp = maskedflags & ~(priv->ctrlmode_supported | ctrlstatic);
+ 	ctrlstatic_missing = (maskedflags & ctrlstatic) ^ ctrlstatic;
+ 
+@@ -230,9 +231,17 @@ static int can_ctrlmode_changelink(struct net_device *dev,
+ 		return -EOPNOTSUPP;
+ 	}
+ 
++	/* static control modes can not be switched off */
++	if (deactivated & ctrlstatic) {
++		NL_SET_ERR_MSG_FMT(extack,
++				   "static control mode %s can not be switched off",
++				   can_get_ctrlmode_str(deactivated & ctrlstatic));
++		return -EOPNOTSUPP;
++	}
++
+ 	/* do not check for static fd-non-iso if 'fd' is disabled */
+ 	if (!(maskedflags & CAN_CTRLMODE_FD))
+-		ctrlstatic &= ~CAN_CTRLMODE_FD_NON_ISO;
++		ctrlstatic_missing &= ~CAN_CTRLMODE_FD_NON_ISO;
+ 
+ 	if (ctrlstatic_missing) {
+ 		NL_SET_ERR_MSG_FMT(extack,
+-- 
+2.53.0
+
