@@ -326,3 +326,58 @@ Patches in `round2/` werden **nicht** verschickt.
    übrig bleibt nur das Entfernen des procfs-Blocks in `bcm_notify()`.
    Danach Build-Test mit `-e` und Versand als Antwort auf die drei
    FAILED-Mails oben.
+
+## Stand 18.12.2026 (neue Mails von Greg, stable-queue `95259355f2` vom 17.12.)
+
+Ausgewertet: [`mails/2026-12-16-GregsLatest/`](mails/2026-12-16-GregsLatest/)
+(Status- und stable-rc-Review-Mails) und die nachgereichte Sasha-Mail zum
+netlink-Patch. "review" = in Gregs stable-rc-Reviewserie, also auf dem Weg
+in das nächste Release.
+
+| Patch | 6.1 | 6.6 | 6.12 | 6.18 | 7.3 |
+|---|---|---|---|---|---|
+| R1 bcm copy frames `a2bdc43c05f9` | review | review | review | review | review |
+| R2 bcm procfs `2caf66eca1bc` | **offen** | **offen** | **offen** | review (Sasha) | review (Sasha, + `b98179a6e194`) |
+| R3 raw mutex `f7c5b6e19684` | Sasha gesendet | Sasha gesendet | Sasha gesendet | review | review |
+| R4 isotp mutex `c781fc329528` | Sasha gesendet | Sasha gesendet | Sasha gesendet | review | review |
+| R5 bcm mutex `bcea265a4c04` | Sasha gesendet | Sasha gesendet | Sasha gesendet | review | review |
+| R6 isotp rx timeout `4b558c0ccb62` | review | review | review | review | review |
+| R7 isotp sockopt `da0eaf6fd9bb` | Sasha gesendet | review | review | review | review |
+| netlink FD-NON-ISO `36da93199869` | n/a | n/a | n/a | review (Sasha) | review |
+
+"Sasha gesendet" = Sashas Backport vom 15.12. abends liegt vor, ist aber
+weder "added" noch in der stable-queue. Seine Backports für 6.18/7.3 hat
+Greg dagegen am 16.12. übernommen.
+
+### netlink-Patch (CAN-Driver-Layer)
+
+`36da93199869` ("can: netlink: fix static FD-NON-ISO mode validation",
+`drivers/net/can/dev/netlink.c`) korrigiert `6742ca18cb41` ("can: netlink:
+add userland error messages"), das erst seit v6.18-rc1 existiert. Für 6.1
+bis 6.12 ist der Patch damit **nicht relevant** (keine Mails, korrekt).
+6.18: FAILED, Sasha hat zurückportiert ([ sashal: Declared and initialized
+deactivated because the CAN XL changes that introduced it are absent. ]).
+Geprüft: `deactivated = ~cm->flags & cm->mask` entspricht exakt der
+Mainline-Definition (eingeführt mit `233134af208`, "can: netlink: add
+CAN_CTRLMODE_XL_TMS flag") an derselben Stelle; der Rest ist identisch mit
+Upstream. 7.3 wendete direkt an. Beide sind in der Reviewserie.
+
+### Sonstiges in Gregs Reviewserien
+
+- `can: flexcan: Fix probing for m68k_coldfire` (6.12, 6.18, 7.3): Treiber,
+  nicht Teil dieser Arbeit.
+- `bonding: reject IEEE 802.15.4 and 6LoWPAN devices in bond_enslave`: kein
+  CAN.
+
+### Bewertung und nächste Schritte
+
+- **6.18 und 7.3 sind vollständig** (alle Patches in der Reviewserie).
+- **6.1, 6.6, 6.12**: R3, R4, R5 (und R7 für 6.1) hängen an Sashas
+  Backports, die Greg noch nicht übernommen hat. **R2** hat weiterhin
+  niemand geliefert.
+- Vorgehen: weiter abwarten, ob Greg Sashas Backports für 6.1–6.12
+  übernimmt und ob Sasha R2 nachliefert. Danach R2 für 6.1/6.6/6.12 auf den
+  committeten Stand aufsetzen (siehe "Offen" oben). Werden Sashas Backports
+  für 6.1–6.12 in absehbarer Zeit nicht übernommen, wäre eine kurze
+  Nachfrage auf stable@ sinnvoll; unsere inhaltlich gleichwertigen Patches
+  in `round2/` stünden als Ersatz bereit.
